@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261130-155836">
+<meta name="app-version" content="20261130-161245">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -54,6 +54,11 @@ nav button.on{color:var(--acc)}
 
 /* 小標題：襯線體＋一條細線 */
 h2{display:flex;align-items:baseline;font-size:14px;font-weight:700;letter-spacing:.12em;color:var(--fg);background:#e8f0fe;border-radius:6px;margin:22px 0 2px;padding:6px 10px}
+.cat-h{cursor:pointer;align-items:center;padding-right:4px;margin-top:10px!important}
+.cat-h .chev{width:16px;height:16px;margin:0 6px 0 -2px;color:var(--mut)}
+.hadd{margin-left:auto;display:inline-flex;align-items:center;gap:3px;background:none;border:0;border-radius:6px;padding:3px 8px;font-size:13px;font-weight:500;letter-spacing:0;color:var(--acc)}
+.hadd .ic{width:14px;height:14px}
+@media (hover:hover){.hadd:hover{background:#d2e3fc}}
 h2 small{font-size:12px;font-weight:400;color:var(--mut);margin-left:10px;letter-spacing:.02em}
 .row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
 .muted{color:var(--mut);font-size:13px}
@@ -214,6 +219,8 @@ canvas{display:block;width:100%;height:220px;margin-bottom:4px}
   h2{margin:18px 0 2px}
   /* 手指按的地方至少 36～44px */
   .tools{gap:0}
+  .cat-h{min-height:44px}
+  .hadd{min-height:34px;padding:4px 10px;font-size:14px}
   .grip{width:34px;height:40px}
   .nrow{margin-left:-8px}
   .tools button,.x{min-width:36px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
@@ -592,14 +599,15 @@ function drawChart() {
   });
 }
 
+const libOpen = new Set();  // 動作庫裡展開的分類
 function vLib() {
   const cats = [...S.categories]; S.exercises.forEach(x => { if (!cats.includes(x.cat)) cats.push(x.cat); });
   const go = ic('chevR', 'go');
   let h = '';
   for (const c of cats) {
     const list = pinSort(S.exercises.filter(x => x.cat === c));
-    h += `<section><h2>${esc(c)}<small>${list.length}</small></h2>${list.map(x => `<button class="litem" data-act="editEx" data-id="${x.id}"><span>${x.pinned ? ic('pin', 'pinned') : ''}${esc(x.name)}</span><small>${esc(segsSummary(x.segs, x))}</small>${go}</button>`).join('') || '<p class="muted" style="margin:12px 0 0">這個分類還沒有動作</p>'}
-      <button class="add" data-act="newEx" data-cat="${esc(c)}">${ic('plus')}新增${esc(c)}動作</button></section>`;
+    const open = libOpen.has(c);  // 分類預設收起來，點標題展開
+    h += `<section><h2 class="cat-h" data-act="toggleCat" data-cat="${esc(c)}">${ic(open ? 'chevD' : 'chevR', 'chev')}${esc(c)}<small>${list.length}</small><button class="hadd" data-act="newEx" data-cat="${esc(c)}" title="新增${esc(c)}動作">${ic('plus')}新增</button></h2>${open ? (list.map(x => `<button class="litem" data-act="editEx" data-id="${x.id}"><span>${x.pinned ? ic('pin', 'pinned') : ''}${esc(x.name)}</span><small>${esc(segsSummary(x.segs, x))}</small>${go}</button>`).join('') || '<p class="muted" style="margin:12px 0 0">這個分類還沒有動作</p>') : ''}</section>`;
   }
   h += `<section><h2>設定</h2>
     ${fsSettings()}
@@ -748,6 +756,7 @@ $('#app').addEventListener('click', ev => {
       return;
     case 'export': exportData(); return;
     case 'moreHist': histLimit += 60; render(); return;
+    case 'toggleCat': { const c = b.dataset.cat; libOpen.has(c) ? libOpen.delete(c) : libOpen.add(c); render(); return; }
     case 'toggleLog': { const id = lcard.dataset.lid; openLogs.has(id) ? openLogs.delete(id) : openLogs.add(id); render(); return; }
     case 'fsConnect': fsConnect(); return;
     case 'fsCreate': fsCreate(); return;
@@ -892,7 +901,7 @@ $('#modal').addEventListener('click', ev => {
       });
     } else {
       const x = { id: uid(), ...data, segs: [seg] };
-      S.exercises.push(x);
+      S.exercises.push(x); libOpen.add(x.cat);  // 新增後展開那個分類，馬上看得到
       if (back) S.draft.entries.push(newEntryFrom(x)); // 從「加入」清單新增的，直接加進今天
     }
     save(); toast('已儲存');
