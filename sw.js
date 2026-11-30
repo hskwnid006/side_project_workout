@@ -1,6 +1,6 @@
 // 離線用：有網路時一律拿最新版（並順便存一份），沒網路時用存下來的那份
-const CACHE = 'liftlog-20261130-162407';
-const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'liftlog-20261130-163200';
+const FILES = ['./', './index.html', './manifest.json', './app-icon-180.png', './app-icon-192.png', './app-icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261130-162407">
+<meta name="app-version" content="20261130-163200">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="練習紀錄">
 <meta name="theme-color" content="#f8fafd">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="app-icon-192.png">
 <link rel="manifest" href="manifest.json">
 <!-- 思源黑體（Noto Sans TC）：有網路時從 Google Fonts 載入；沒網路或電腦沒裝時，自動改用微軟正黑體 -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -141,6 +141,7 @@ input.dateinp{padding:6px 8px;font-size:16px;min-height:38px}
 .sheet:has(.plist){max-height:94vh;max-height:94dvh}
 .pitem.on>span{font-weight:600}
 .pitem b{color:var(--acc);margin-right:6px}
+.note-txt{margin:14px 2px 0;font-size:13px;line-height:1.6;color:var(--mut)}
 .pin-h{font-size:12px;color:var(--mut);letter-spacing:.08em;margin:10px 0 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
 
 #modal{position:fixed;inset:0;background:rgba(32,33,36,.4);z-index:20;display:flex;align-items:flex-end}
@@ -615,7 +616,7 @@ function vLib() {
     <button class="litem" data-act="export"><span>匯出備份</span><small>下載一個備份檔</small>${go}</button>
     <button class="litem" data-act="importMerge"><span>合併匯入</span><small>加入過去紀錄，不會刪掉現有資料</small>${go}</button>
     <button class="litem" data-act="import"><span>匯入備份（取代全部）</span><small>換電腦或手機時用</small>${go}</button>
-  </section><p class="muted" style="margin-top:14px">紀錄存在 Chrome 裡；連接資料檔後，每次存檔也會同步寫進電腦裡的檔案。</p>`;
+  </section><p class="note-txt">${FS_OK ? '紀錄存在這個瀏覽器裡；連接資料檔後，每次存檔也會同步寫進電腦裡的檔案。' : '紀錄只存在這支手機的 App 裡。請定期按「匯出備份」，存到「檔案」或 iCloud 雲碟，換手機或 App 被刪掉時才救得回來。'}</p>`;
   return h;
 }
 
@@ -1017,7 +1018,7 @@ function fsBanner() {
 }
 function fsSettings() {
   const go = ic('chevR', 'go');
-  if (!FS_OK) return '<div class="litem"><span>資料檔</span><small>手機上沒辦法連接檔案，請定期「匯出備份」</small></div>';
+  if (!FS_OK) return '';  // 手機（iPhone Safari）沒有資料檔功能，設定裡就不顯示這一列
   if (fsReady) return `<button class="litem" data-act="fsDisconnect"><span>資料檔：${esc(fsHandle.name)}</span><small>已連接・點這裡中斷</small>${go}</button>`;
   if (fsHandle) return `<button class="litem" data-act="fsConnect"><span>資料檔：${esc(fsHandle.name)}</span><small>還沒連接・點這裡連接</small>${go}</button>`;
   return `<button class="litem" data-act="fsCreate"><span>建立資料檔</span><small>把紀錄同步存成電腦裡的檔案</small>${go}</button>
