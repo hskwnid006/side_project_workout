@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261130-164718">
+<meta name="app-version" content="20261130-165426">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -98,18 +98,18 @@ body.dragmode,body.dragmode *{cursor:grabbing!important}
 
 /* 數字調整欄：數字用襯線體 */
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;align-items:center}
-.st{flex:0 1 128px;min-width:0;display:flex;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.st button{width:34px;flex-shrink:0;border:0;background:none;color:var(--mut);line-height:0;transition:background .12s,color .12s}@media (hover:hover){.st button:hover{background:var(--hover);color:var(--fg)}}
-.st button:active{background:var(--line)}
-.st label{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0 3px}
-.st input{width:100%;background:none;border:0;color:var(--fg);text-align:center;font-family:var(--serif);font-variant-numeric:lining-nums tabular-nums;font-size:18px;font-weight:600;line-height:1.1;padding:0;outline:none;-webkit-user-select:text;user-select:text}
-.st span{font-size:10px;color:var(--mut);letter-spacing:.06em}
-.pl{flex-shrink:0;background:none;border:1px solid var(--line);border-radius:8px;font-size:12px;padding:5px 8px;line-height:1.25;color:var(--mut)}@media (hover:hover){.pl:hover{background:var(--hover)}}
+.st{flex:0 1 132px;min-width:0;height:38px;display:flex;align-items:center;background:#f1f3f4;border-radius:10px;overflow:hidden}
+.st button{align-self:stretch;width:32px;flex-shrink:0;border:0;background:none;color:var(--mut);line-height:0;transition:background .12s,color .12s}@media (hover:hover){.st button:hover{background:#e3e5e8;color:var(--fg)}}
+.st button:active{background:#dadce0}
+.st label{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:3px;padding:0;cursor:text}
+.st input{flex:0 0 auto;min-width:1ch;max-width:5ch;background:none;border:0;color:var(--fg);text-align:right;font-family:var(--serif);font-variant-numeric:lining-nums tabular-nums;font-size:17px;font-weight:700;line-height:1.2;padding:0;outline:none;-webkit-user-select:text;user-select:text}
+.st span{font-size:12px;color:var(--mut);white-space:nowrap}
+.pl{flex-shrink:0;height:38px;background:#f1f3f4;border:0;border-radius:10px;font-size:12px;padding:0 10px;line-height:1.2;color:var(--mut)}@media (hover:hover){.pl:hover{background:#e3e5e8}}
 .pl.on{border-color:var(--acc);color:var(--acc)}.pl small{font-size:10px}
 /* 「加一段」「備註」這類小動作：膠囊按鈕 */
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--mut);line-height:1.5;transition:background .15s,color .15s,border-color .15s}
-@media (hover:hover){.chip:hover{background:var(--hover);color:var(--fg)}}
+.chips{display:flex;flex-wrap:wrap;gap:18px;margin-top:4px}
+.chip{background:none;border:0;padding:4px 0;font-size:13px;font-weight:500;color:var(--acc);line-height:1.5}
+@media (hover:hover){.chip:hover{text-decoration:underline}}
 .link{background:none;border:0;color:var(--mut);font-size:13px;padding:5px 0 0;transition:color .15s}@media (hover:hover){.link:hover{color:var(--fg)}}
 .link .ic{width:13px;height:13px;margin-right:4px;vertical-align:-1.5px}
 .note{width:100%;margin-top:6px}
@@ -234,13 +234,13 @@ canvas{display:block;width:100%;height:220px;margin-bottom:4px}
   .tools button,.x{min-width:36px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
   .ib{min-width:42px;min-height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
   .card{padding:10px 0}
-  .st{flex:1 1 28%;min-height:46px}
-  .st button{width:38px}
-  .st input{font-size:19px}
-  .pl{min-height:46px}
+  .st{flex:1 1 28%;height:42px}
+  .st button{width:34px}
+  .st input{font-size:18px}
+  .pl{height:42px}
   .link{font-size:14px;padding:8px 0 2px;min-height:34px}
-  .chips{margin-top:10px}
-  .chip{min-height:32px;padding:4px 14px;font-size:14px}
+  .chips{margin-top:4px}
+  .chip{min-height:32px;padding:4px 0;font-size:14px}
   .add{padding:12px 8px;font-size:16px}
   .litem,.pitem{min-height:50px;padding:10px 2px;font-size:16px}
   .pin-h{margin-top:14px}
@@ -287,6 +287,7 @@ const IC = {
   grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="2.8"/>',
   chevR: '<path d="m9 6 6 6-6 6"/>', chevD: '<path d="m6 9 6 6 6-6"/>',
   pencil: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>',
+  note: '<path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8.5 9.5h7M8.5 12.5h4"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   pin: '<path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 15v5"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
@@ -492,25 +493,25 @@ function render() {
   if (tab === 'prog') drawChart();
 }
 
-const stepper = (f, v, u) => `<div class="st"><button data-act="inc" data-f="${f}" data-d="-1" title="減少">${ic('minus')}</button><label><input data-f="${f}" inputmode="decimal" value="${v ?? ''}" placeholder="–"><span>${u}</span></label><button data-act="inc" data-f="${f}" data-d="1" title="增加">${ic('plus')}</button></div>`;
+const stepper = (f, v, u) => `<div class="st"><button data-act="inc" data-f="${f}" data-d="-1" title="減少">${ic('minus')}</button><label><input data-f="${f}" inputmode="decimal" value="${v ?? ''}" placeholder="–" style="width:${Math.max(1, String(v ?? '').length) + 0.4}ch"><span>${u}</span></label><button data-act="inc" data-f="${f}" data-d="1" title="增加">${ic('plus')}</button></div>`;
 
 function entryCard(e, prev, next) {
   const fs = fieldsOf(e), vis = FKEYS.filter(f => fs[f]);
-  const unit = { w: '公斤', s: '組', r: e.perSide ? '下(一邊)' : '下', sec: '秒', min: '分鐘', km: 'km', trip: '趟' };
+  const unit = { w: '公斤', s: '組', r: e.perSide ? '下/邊' : '下', sec: '秒', min: '分鐘', km: 'km', trip: '趟' };
   const canEdit = S.exercises.some(x => x.id === e.exId);
   const inSS = e.ssNext || (prev && prev.ssNext);
   let body = '';
   if (!vis.length) body = '';
   else if (!e.open && e.segs.length === 1 && vis.every(f => e.segs[0][f] == null))
-    body = `<div class="chips"><button class="chip" data-act="openSeg">加${vis.map(f => FL[f]).join('／')}</button>${e.note || e.noteOpen ? '' : '<button class="chip" data-act="openNote">備註</button>'}</div>`;
+    body = `<div class="chips"><button class="chip" data-act="openSeg">加${vis.map(f => FL[f]).join('／')}</button></div>`;
   else body = e.segs.map((g, si) => `<div class="seg" data-si="${si}">${vis.map(f => stepper(f, g[f], unit[f])).join('')}${e.plate && fs.w ? `<button class="pl ${g.p ? 'on' : ''}" data-act="plate">加一片<br><small>${fmtN(e.plate)}公斤</small></button>` : ''}${si ? `<button class="pl ${g.d ? 'on' : ''}" data-act="drop" title="這一段是降重">降至</button>` : ''}${e.segs.length > 1 ? `<button class="x" data-act="delSeg" title="刪掉這一段">${ic('x')}</button>` : ''}</div>`).join('')
-    + `<div class="chips"><button class="chip" data-act="addSeg" title="${fs.w ? '例如換重量再做一組' : '再加一段'}">加一段</button>${e.note || e.noteOpen ? '' : '<button class="chip" data-act="openNote">備註</button>'}</div>`;
+    + `<div class="chips"><button class="chip" data-act="addSeg" title="${fs.w ? '例如換重量再做一組' : '再加一段'}">加一段</button></div>`;
   const note = e.note || e.noteOpen
     ? `<input class="note" data-note="1" value="${esc(e.note || '')}" placeholder="備註，例如：最後一組失敗、需要幫補">`
-    : (vis.length ? '' : `<div class="chips"><button class="chip" data-act="openNote">備註</button></div>`);  // 有欄位時「備註」已經放在上面那排膠囊裡
+    : '';  // 備註改成右上角的小圖示
   return `<div class="card ${inSS ? 'ss' : ''}" data-eid="${e.id}">
     <div class="row between"><div class="nrow"><span class="grip" data-drag="1" title="按住拖曳，調整順序">${ic('grip')}</span><div class="name">${inSS ? '<span class="sstag">超級組</span>' : ''}${esc(e.name)}</div></div>
-      <div class="tools">${next ? `<button data-act="link" class="${e.ssNext ? 'on' : ''}" title="和下一個動作做超級組">${ic('link')}</button>` : ''}${canEdit ? `<button data-act="editEntryEx" title="編輯動作">${ic('pencil')}</button>` : ''}<button data-act="del" title="從今天移除">${ic('x')}</button></div></div>
+      <div class="tools">${next ? `<button data-act="link" class="${e.ssNext ? 'on' : ''}" title="和下一個動作做超級組">${ic('link')}</button>` : ''}<button data-act="note" class="${e.note ? 'on' : ''}" title="${e.note ? '備註：' + esc(e.note) : '加備註'}">${ic('note')}</button>${canEdit ? `<button data-act="editEntryEx" title="編輯動作">${ic('pencil')}</button>` : ''}<button data-act="del" title="從今天移除">${ic('x')}</button></div></div>
     ${body}${note}
   </div>`;
 }
@@ -729,6 +730,13 @@ $('#app').addEventListener('click', ev => {
     }
     case 'openSeg': e.open = true; break;
     case 'openNote': e.noteOpen = true; break;
+    case 'note': {  // 點備註圖示：打開備註欄並直接可以打字；空的備註欄再點一次就收起來
+      e.noteOpen = !(e.noteOpen && !e.note);
+      save(); render();
+      const inp = e.noteOpen && document.querySelector(`[data-eid="${e.id}"] [data-note]`);
+      if (inp) inp.focus();
+      return;
+    }
     case 'plate': e.segs[si].p = !e.segs[si].p; break;
     case 'drop': e.segs[si].d = !e.segs[si].d; break;
     case 'link': e.ssNext = !e.ssNext; break;
@@ -862,6 +870,7 @@ document.addEventListener('pointercancel', ev => { stopPress(ev); if (drag && ev
 document.addEventListener('touchmove', ev => { if (drag) ev.preventDefault(); }, { passive: false });
 $('#app').addEventListener('click', ev => { if (Date.now() - dragEndedAt < 300) { dragEndedAt = 0; ev.stopPropagation(); ev.preventDefault(); } }, true);  // 只擋掉放開那一下
 
+$('#app').addEventListener('input', ev => { const t = ev.target; if (t.matches('.st input')) t.style.width = (Math.max(1, t.value.length) + 0.4) + 'ch'; });
 $('#app').addEventListener('change', ev => {
   const t = ev.target;
   if (t.id === 'draftDate') { S.draft.date = t.value || todayStr(); }
