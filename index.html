@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261130-163851">
+<meta name="app-version" content="20261130-164222">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -48,9 +48,9 @@ main{padding:0 var(--gut) calc(92px + env(safe-area-inset-bottom))}
 
 /* 底部分頁列：貼底、整條到底，不懸浮 */
 nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:0 max(16px,calc((100vw - 640px) / 2)) env(safe-area-inset-bottom)} /* 每一頁的分頁按鈕都排在同樣的寬度裡 */
-nav button{flex:1;min-height:62px;background:none;border:0;color:var(--mut);padding:7px 0 6px;font-size:11px;letter-spacing:.06em;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .15s}
-/* 目前所在的分頁：圖示後面一塊淡藍色的膠囊底色，文字變藍、變粗 */
-nav button .pill{display:flex;align-items:center;justify-content:center;width:60px;height:32px;border-radius:16px;transition:background .2s}
+nav button{flex:1;min-height:62px;background:none;border:0;color:var(--mut);padding:5px 0;font-size:11px;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;transition:color .15s}
+/* 目前所在的分頁：圖示和文字一起包在一塊淡藍色的膠囊裡，文字變藍、變粗 */
+nav button .pill{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:68px;padding:5px 12px 4px;border-radius:16px}
 nav button .ic{width:22px;height:22px}@media (hover:hover){nav button:hover{color:var(--fg)}}
 nav button.on{color:var(--acc);font-weight:700}
 nav button.on .pill{background:#d3e3fd}
@@ -294,7 +294,7 @@ const IC = {
 };
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 $('#tabs').innerHTML = [['today', 'dumbbell', '今天'], ['hist', 'calendar', '紀錄'], ['prog', 'chart', '進步'], ['lib', 'list', '動作庫']]
-  .map(([t, i, l]) => `<button data-tab="${t}"><span class="pill">${ic(i)}</span>${l}</button>`).join('');
+  .map(([t, i, l]) => `<button data-tab="${t}"><span class="pill">${ic(i)}<span>${l}</span></span></button>`).join('');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const pad = n => String(n).padStart(2, '0');
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
