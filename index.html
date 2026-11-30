@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261130-171409">
+<meta name="app-version" content="20261130-171734">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -160,16 +160,17 @@ input.dateinp{padding:6px 8px;font-size:16px;min-height:38px}
 .check{display:flex;gap:8px;align-items:center;margin-bottom:12px}
 .check input{width:18px;height:18px;accent-color:var(--acc)}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-/* 編輯動作的欄位格：上面是勾選＋名稱，下面是預設數字；沒勾的格子變淡 */
+/* 編輯動作的欄位格：只顯示要記錄的欄位，右上角 × 拿掉；其他欄位在下面用「加欄位」加回來 */
 .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.fcell{border:1px solid var(--line);border-radius:10px;background:#f8f9fa;padding:6px 10px 4px;transition:background .15s,border-color .15s}
-.fcell.on{background:var(--surface);border-color:#aecbfa}
-.fhead{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);cursor:pointer}
-.fcell.on .fhead{color:var(--fg);font-weight:600}
-.fhead input{width:16px;height:16px;margin:0;accent-color:var(--acc)}
-.field .fcell input[inputmode]{width:100%;border:0;background:none;padding:2px 0;font-size:16px;border-radius:0}
+.fcell{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:5px 6px 4px 10px}
+.fcell[hidden]{display:none}
+.fhead{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mut)}
+.frm{border:0;background:none;color:#9aa0a6;padding:2px;line-height:0;border-radius:6px}
+.frm .ic{width:14px;height:14px}
+.field .fcell input[inputmode]{width:100%;border:0;background:none;padding:2px 0;font-size:16px;font-weight:600;border-radius:0}
 .field .fcell input[inputmode]:focus{box-shadow:none}
-.fcell:not(.on) input[inputmode]{color:var(--mut)}
+.fadd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--mut)}
+.fadd .chip[hidden]{display:none}
 .frow{display:flex;align-items:baseline;gap:4px}
 .funit{flex-shrink:0;font-size:13px;color:var(--mut)}  /* 單位一直顯示在數字右邊 */
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:#fff;border-radius:8px;padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;white-space:nowrap}
@@ -677,8 +678,9 @@ function modalEditor(id, x) {
   modal(`<h2>${id ? '編輯動作' : '新增動作'}</h2>
     <label class="field"><span>名稱</span><input id="fName" value="${esc(x.name)}" placeholder="例如：槓鈴深蹲"></label>
     <label class="field"><span>分類</span><select id="fCat">${cats.map(c => `<option ${c === x.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
-    <div class="field"><span>要記錄的欄位：填了預設數字會自動打勾；每次都不一樣的（例如重量），只打勾、數字留空就好</span><div class="fgrid">
-      ${FKEYS.map(f => { const on = fieldsOf(x)[f] || g[f] != null; return `<div class="fcell ${on ? 'on' : ''}"><label class="fhead"><input type="checkbox" id="fF_${f}" ${on ? 'checked' : ''}>${FL[f]}</label><div class="frow"><input id="fD_${f}" inputmode="decimal" placeholder="–" value="${g[f] ?? ''}"><span class="funit">${{ w: '公斤', s: '組', r: '下', sec: '秒', min: '分鐘', km: '公里', trip: '趟' }[f]}</span></div></div>`; }).join('')}</div></div>
+    <div class="field"><span>要記錄的欄位（數字是預設值，可以留空）</span><div class="fgrid">
+      ${FKEYS.map(f => { const on = fieldsOf(x)[f] || g[f] != null; return `<div class="fcell" data-f="${f}" ${on ? '' : 'hidden'}><input type="checkbox" id="fF_${f}" ${on ? 'checked' : ''} hidden><div class="fhead">${FL[f]}<button type="button" class="frm" data-rmf="${f}" title="不記錄${FL[f]}">${ic('x')}</button></div><div class="frow"><input id="fD_${f}" inputmode="decimal" placeholder="–" value="${g[f] ?? ''}"><span class="funit">${{ w: '公斤', s: '組', r: '下', sec: '秒', min: '分鐘', km: '公里', trip: '趟' }[f]}</span></div></div>`; }).join('')}</div>
+      <div class="fadd"><span>加欄位：</span>${FKEYS.map(f => `<button type="button" class="chip" data-addf="${f}" ${fieldsOf(x)[f] || g[f] != null ? 'hidden' : ''}>${FL[f]}</button>`).join('')}</div></div>
     <label class="check"><input type="checkbox" id="fSide" ${x.perSide ? 'checked' : ''}> 次數是「一邊」（例如：死蟲式一邊10下）</label>
     <label class="field"><span>重量每按一下加減（公斤）</span><input id="fStep" inputmode="decimal" value="${x.step ?? 2.5}"></label>
     <label class="field"><span>「加一片」的重量（公斤，留空 = 沒有這個按鈕；文字會直接加進重量）</span><input id="fPlate" inputmode="decimal" placeholder="例如 2" value="${x.plate ?? ''}"></label>
@@ -893,14 +895,16 @@ $('#app').addEventListener('change', ev => {
   save(); render();
 });
 
-// 編輯動作：填了預設數字就自動打勾；勾選狀態改變時更新格子的樣子
-$('#modal').addEventListener('input', ev => {
-  const t = ev.target, m = t.id && t.id.match(/^fD_(\w+)$/);
-  if (m && t.value.trim()) { const c = $('#fF_' + m[1]); if (c) { c.checked = true; c.closest('.fcell').classList.add('on'); } }
-});
-$('#modal').addEventListener('change', ev => {
-  const t = ev.target;
-  if (t.id && t.id.startsWith('fF_')) t.closest('.fcell').classList.toggle('on', t.checked);
+// 編輯動作：要記錄的欄位。按「加欄位」的名稱就多一格，按格子右上角的 × 就拿掉
+$('#modal').addEventListener('click', ev => {
+  const add = ev.target.closest('[data-addf]'), rm = ev.target.closest('[data-rmf]');
+  if (!add && !rm) return;
+  const f = (add || rm).dataset.addf || (add || rm).dataset.rmf, on = !!add;
+  $('#fF_' + f).checked = on;
+  $(`.fcell[data-f="${f}"]`).hidden = !on;
+  $(`[data-addf="${f}"]`).hidden = on;
+  if (on) $('#fD_' + f).focus(); else $('#fD_' + f).value = '';
+  ev.stopPropagation();
 });
 $('#modal').addEventListener('click', ev => {
   if (ev.target.id === 'modal') return closeModal();
