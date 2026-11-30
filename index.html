@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261130-155348">
+<meta name="app-version" content="20261130-155836">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -988,7 +988,7 @@ function hdrMeta() {
   if (tab === 'today') {
     const n = S.draft.entries.length, isToday = S.draft.date === todayStr();
     if (n) return [...(isToday ? ['今天'] : []), S.draft.who === '教練' ? '教練課' : '自己練', `${n} 個動作`];
-    return [...(isToday ? ['今天'] : []), last ? `上次訓練 ${longDate(last.date)}・${last.entries.length} 個動作` : '還沒有加入動作'];
+    return [];  // 還沒加動作時，標題下面不顯示任何字（使用者不要「上次訓練」那行）
   }
   if (tab === 'hist') return logs.length ? [`共 ${logs.length} 天`, `最近一次 ${longDate(last.date)}`] : ['還沒有紀錄'];
   if (tab === 'prog') return [`${idx().byEx.size} 個動作有紀錄`];
@@ -998,7 +998,8 @@ function renderHdr() {
   let title = TITLES[tab];
   if (tab === 'today') { const [y, m, dd] = S.draft.date.split('-').map(Number); title = `${m}月${dd}日 星期${WEEK[new Date(y, m - 1, dd).getDay()]}`; }
   const sync = fsReady ? `<span class="ok">${ic('check')}已同步到 ${esc(fsHandle.name)}${fsLast ? ' ' + hhmm(fsLast) : ''}</span>` : '';
-  $('#hdr').innerHTML = `<h1>${esc(title)}</h1><p>${hdrMeta().map(t => `<span>${esc(t)}</span>`).join('')}${sync}</p>`;
+  const meta = hdrMeta().map(t => `<span>${esc(t)}</span>`).join('') + sync;
+  $('#hdr').innerHTML = `<h1>${esc(title)}</h1>${meta ? `<p>${meta}</p>` : ''}`;
 }
 function fsBanner() {
   if (!FS_OK || fsReady) return '';
