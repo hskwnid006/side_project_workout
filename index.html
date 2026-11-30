@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261130-154806">
+<meta name="app-version" content="20261130-155348">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -73,8 +73,13 @@ h2 small{font-size:12px;font-weight:400;color:var(--mut);margin-left:10px;letter
 /* 拖曳把手：按住它上下拖就能排順序 */
 .grip{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;color:#9aa0a6;cursor:grab;touch-action:none;border-radius:6px}
 .grip .ic{width:16px;height:16px}
-.card.dragging{position:relative;z-index:7;background:var(--surface);border-radius:10px;outline:1px solid var(--line);opacity:.96}
-.card.dragging .grip{color:var(--acc);cursor:grabbing}
+/* 拖曳：卡片「拿起來」跟著手指走，原本的位置留一個淡灰色的空格 */
+.card{-webkit-touch-callout:none}
+.card.lifted{position:fixed;z-index:30;margin:0;padding:10px 12px;background:var(--surface);border-radius:12px;box-shadow:0 10px 28px rgba(32,33,36,.20),0 2px 6px rgba(32,33,36,.12);transform:scale(1.03);transition:transform .15s,box-shadow .15s;pointer-events:none}
+.card.lifted .grip{color:var(--acc)}
+.card.landing{transition:top .18s ease,transform .18s ease,box-shadow .18s ease;transform:scale(1);box-shadow:none}
+.slot{border-radius:12px;background:#e8eaed;margin:2px 0}
+.card.slide{transition:transform .18s ease}
 body.dragmode,body.dragmode *{cursor:grabbing!important}
 .sstag{font-size:11px;font-weight:400;color:var(--acc);letter-spacing:.08em;margin-right:8px;vertical-align:1px}
 .tools{display:flex;flex-shrink:0;gap:2px}
@@ -756,54 +761,87 @@ $('#app').addEventListener('click', ev => {
 });
 
 // ---------- 拖曳排序（今天頁，同一個分類裡上下拖） ----------
-let drag = null;
-$('#app').addEventListener('pointerdown', ev => {
-  const g = ev.target.closest('[data-drag]'); if (!g || drag) return;
-  const card = g.closest('[data-eid]'), sec = card.parentElement;
-  ev.preventDefault();
-  try { g.setPointerCapture(ev.pointerId); } catch (e) {}
-  drag = { card, sec, g, id: ev.pointerId, y: ev.clientY, startY: ev.clientY, scroll: 0, moved: false };
-  card.classList.add('dragging'); document.body.classList.add('dragmode');
+// 按住左邊的把手馬上拿起來；或在卡片空白處長按 0.35 秒拿起來。拿起來的卡片跟著手指走，放開就落到空格的位置。
+let drag = null, press = null, dragEndedAt = 0;
+const NOT_DRAG = 'button,input,select,textarea,.st,.note,label';
+function lift(card, pointerId, y, target) {
+  const sec = card.parentElement, r = card.getBoundingClientRect();
+  const slot = document.createElement('div');
+  slot.className = 'slot'; slot.style.height = r.height + 'px';
+  sec.insertBefore(slot, card);
+  card.classList.add('lifted');
+  Object.assign(card.style, { left: (r.left - 12) + 'px', width: (r.width + 24) + 'px', top: r.top + 'px' });
+  try { (target || card).setPointerCapture(pointerId); } catch (e) {}
+  document.body.classList.add('dragmode');
+  drag = { card, sec, slot, id: pointerId, y, offset: y - r.top, scroll: 0 };
   const tick = () => {  // 拖到畫面上下邊緣時自動捲動
     if (!drag) return;
     if (drag.scroll) { window.scrollBy(0, drag.scroll); place(); }
     drag.raf = requestAnimationFrame(tick);
   };
   drag.raf = requestAnimationFrame(tick);
-});
+}
 function place() {
-  const { card, sec, y } = drag;
+  const { card, sec, slot, y } = drag;
+  card.style.top = (y - drag.offset) + 'px';
   const others = [...sec.querySelectorAll(':scope > [data-eid]')].filter(c => c !== card);
   let before = null;
   for (const c of others) { const r = c.getBoundingClientRect(); if (y < r.top + r.height / 2) { before = c; break; } }
   const target = before || sec.querySelector(':scope > .add');
-  if (card.nextElementSibling !== target) { sec.insertBefore(card, target); drag.moved = true; }
+  if (slot.nextElementSibling === target) return;
+  // 其他卡片滑開讓位（先記住原本位置，移動空格後再從原位置滑到新位置）
+  const old = new Map(others.map(c => [c, c.getBoundingClientRect().top]));
+  sec.insertBefore(slot, target);
+  for (const c of others) {
+    const dy = old.get(c) - c.getBoundingClientRect().top;
+    if (!dy) continue;
+    c.classList.remove('slide'); c.style.transform = `translateY(${dy}px)`;
+    requestAnimationFrame(() => { c.classList.add('slide'); c.style.transform = ''; });
+  }
 }
-$('#app').addEventListener('pointermove', ev => {
+function endDrag() {
+  if (!drag) return;
+  const { card, sec, slot } = drag;
+  cancelAnimationFrame(drag.raf);
+  drag = null; dragEndedAt = Date.now();
+  document.body.classList.remove('dragmode');
+  // 先依空格的位置重排資料並存檔（其他分類不動）
+  const ids = [...sec.children].filter(c => c === slot || (c.dataset && c.dataset.eid && c !== card)).map(c => c === slot ? card.dataset.eid : c.dataset.eid);
+  const ents = S.draft.entries, slots = [];
+  ents.forEach((e, i) => { if (ids.includes(e.id)) slots.push(i); });
+  const before = ents.map(e => e.id).join();
+  const sorted = ids.map(id => ents.find(e => e.id === id));
+  slots.forEach((pos, k) => { ents[pos] = sorted[k]; });
+  if (ents.map(e => e.id).join() !== before) save();
+  // 再讓卡片滑進空格裡
+  card.classList.add('landing'); card.style.top = slot.getBoundingClientRect().top + 'px';
+  setTimeout(render, 190);
+}
+$('#app').addEventListener('pointerdown', ev => {
+  if (drag || press || tab !== 'today') return;
+  const card = ev.target.closest('[data-eid]'); if (!card) return;
+  const g = ev.target.closest('[data-drag]');
+  if (g) { ev.preventDefault(); lift(card, ev.pointerId, ev.clientY, g); return; }
+  if (ev.target.closest(NOT_DRAG) || ev.button > 0) return;
+  // 卡片空白處：長按才拿起來（手指一動就當作是在捲動畫面）
+  press = { card, id: ev.pointerId, x: ev.clientX, y: ev.clientY, target: ev.target };
+  press.timer = setTimeout(() => { const p = press; press = null; if (p) lift(p.card, p.id, p.y, p.target); }, 350);
+});
+document.addEventListener('pointermove', ev => {
+  if (press && ev.pointerId === press.id && Math.hypot(ev.clientX - press.x, ev.clientY - press.y) > 8) { clearTimeout(press.timer); press = null; }
   if (!drag || ev.pointerId !== drag.id) return;
   ev.preventDefault();
   drag.y = ev.clientY;
-  const bottom = window.innerHeight - (document.querySelector('.mbar') ? 150 : 80);
+  const bottom = window.innerHeight - (document.querySelector('.mbar') && getComputedStyle(document.querySelector('.mbar')).display !== 'none' ? 150 : 80);
   drag.scroll = ev.clientY < 90 ? -8 : ev.clientY > bottom ? 8 : 0;
   place();
 });
-function endDrag() {
-  if (!drag) return;
-  const { card, sec, moved } = drag;
-  cancelAnimationFrame(drag.raf);
-  card.classList.remove('dragging'); document.body.classList.remove('dragmode');
-  drag = null;
-  if (!moved) return;
-  // 依畫面上的新順序，重排這個分類的動作（其他分類不動）
-  const ids = [...sec.querySelectorAll(':scope > [data-eid]')].map(c => c.dataset.eid);
-  const ents = S.draft.entries, slots = [];
-  ents.forEach((e, i) => { if (ids.includes(e.id)) slots.push(i); });
-  const sorted = ids.map(id => ents.find(e => e.id === id));
-  slots.forEach((pos, k) => { ents[pos] = sorted[k]; });
-  save(); render();
-}
-$('#app').addEventListener('pointerup', ev => { if (drag && ev.pointerId === drag.id) endDrag(); });
-$('#app').addEventListener('pointercancel', ev => { if (drag && ev.pointerId === drag.id) endDrag(); });
+const stopPress = ev => { if (press && ev.pointerId === press.id) { clearTimeout(press.timer); press = null; } };
+document.addEventListener('pointerup', ev => { stopPress(ev); if (drag && ev.pointerId === drag.id) endDrag(); });
+document.addEventListener('pointercancel', ev => { stopPress(ev); if (drag && ev.pointerId === drag.id) endDrag(); });
+// 拿起來之後不要讓畫面跟著捲；放開時不要誤觸卡片上的按鈕
+document.addEventListener('touchmove', ev => { if (drag) ev.preventDefault(); }, { passive: false });
+$('#app').addEventListener('click', ev => { if (Date.now() - dragEndedAt < 300) { dragEndedAt = 0; ev.stopPropagation(); ev.preventDefault(); } }, true);  // 只擋掉放開那一下
 
 $('#app').addEventListener('change', ev => {
   const t = ev.target;
