@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261130-164222">
+<meta name="app-version" content="20261130-164718">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -106,6 +106,10 @@ body.dragmode,body.dragmode *{cursor:grabbing!important}
 .st span{font-size:10px;color:var(--mut);letter-spacing:.06em}
 .pl{flex-shrink:0;background:none;border:1px solid var(--line);border-radius:8px;font-size:12px;padding:5px 8px;line-height:1.25;color:var(--mut)}@media (hover:hover){.pl:hover{background:var(--hover)}}
 .pl.on{border-color:var(--acc);color:var(--acc)}.pl small{font-size:10px}
+/* 「加一段」「備註」這類小動作：膠囊按鈕 */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--mut);line-height:1.5;transition:background .15s,color .15s,border-color .15s}
+@media (hover:hover){.chip:hover{background:var(--hover);color:var(--fg)}}
 .link{background:none;border:0;color:var(--mut);font-size:13px;padding:5px 0 0;transition:color .15s}@media (hover:hover){.link:hover{color:var(--fg)}}
 .link .ic{width:13px;height:13px;margin-right:4px;vertical-align:-1.5px}
 .note{width:100%;margin-top:6px}
@@ -235,6 +239,8 @@ canvas{display:block;width:100%;height:220px;margin-bottom:4px}
   .st input{font-size:19px}
   .pl{min-height:46px}
   .link{font-size:14px;padding:8px 0 2px;min-height:34px}
+  .chips{margin-top:10px}
+  .chip{min-height:32px;padding:4px 14px;font-size:14px}
   .add{padding:12px 8px;font-size:16px}
   .litem,.pitem{min-height:50px;padding:10px 2px;font-size:16px}
   .pin-h{margin-top:14px}
@@ -257,7 +263,7 @@ canvas{display:block;width:100%;height:220px;margin-bottom:4px}
 }
 /* 觸控裝置：按下去時有回饋 */
 @media (hover:none){
-  .tools button:active,.ib:active,.x:active,.add:active,.litem:active,.pitem:active,.sm:active,.hcard .hhead:active,.st button:active,.pl:active{background:var(--hover)}
+  .chip:active,.tools button:active,.ib:active,.x:active,.add:active,.litem:active,.pitem:active,.sm:active,.hcard .hhead:active,.st button:active,.pl:active{background:var(--hover)}
   .primary:active{opacity:.85}
 }
 </style>
@@ -496,12 +502,12 @@ function entryCard(e, prev, next) {
   let body = '';
   if (!vis.length) body = '';
   else if (!e.open && e.segs.length === 1 && vis.every(f => e.segs[0][f] == null))
-    body = `<button class="link" data-act="openSeg">${ic('plus')}加${vis.map(f => FL[f]).join('／')}</button>`;
+    body = `<div class="chips"><button class="chip" data-act="openSeg">加${vis.map(f => FL[f]).join('／')}</button>${e.note || e.noteOpen ? '' : '<button class="chip" data-act="openNote">備註</button>'}</div>`;
   else body = e.segs.map((g, si) => `<div class="seg" data-si="${si}">${vis.map(f => stepper(f, g[f], unit[f])).join('')}${e.plate && fs.w ? `<button class="pl ${g.p ? 'on' : ''}" data-act="plate">加一片<br><small>${fmtN(e.plate)}公斤</small></button>` : ''}${si ? `<button class="pl ${g.d ? 'on' : ''}" data-act="drop" title="這一段是降重">降至</button>` : ''}${e.segs.length > 1 ? `<button class="x" data-act="delSeg" title="刪掉這一段">${ic('x')}</button>` : ''}</div>`).join('')
-    + `<button class="link" data-act="addSeg">${ic('plus')}加一段${fs.w ? '（例如換重量再做一組）' : ''}</button>`;
+    + `<div class="chips"><button class="chip" data-act="addSeg" title="${fs.w ? '例如換重量再做一組' : '再加一段'}">加一段</button>${e.note || e.noteOpen ? '' : '<button class="chip" data-act="openNote">備註</button>'}</div>`;
   const note = e.note || e.noteOpen
     ? `<input class="note" data-note="1" value="${esc(e.note || '')}" placeholder="備註，例如：最後一組失敗、需要幫補">`
-    : `<button class="link" data-act="openNote" style="margin-left:14px">${ic('plus')}備註</button>`;
+    : (vis.length ? '' : `<div class="chips"><button class="chip" data-act="openNote">備註</button></div>`);  // 有欄位時「備註」已經放在上面那排膠囊裡
   return `<div class="card ${inSS ? 'ss' : ''}" data-eid="${e.id}">
     <div class="row between"><div class="nrow"><span class="grip" data-drag="1" title="按住拖曳，調整順序">${ic('grip')}</span><div class="name">${inSS ? '<span class="sstag">超級組</span>' : ''}${esc(e.name)}</div></div>
       <div class="tools">${next ? `<button data-act="link" class="${e.ssNext ? 'on' : ''}" title="和下一個動作做超級組">${ic('link')}</button>` : ''}${canEdit ? `<button data-act="editEntryEx" title="編輯動作">${ic('pencil')}</button>` : ''}<button data-act="del" title="從今天移除">${ic('x')}</button></div></div>
