@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261201-172453">
+<meta name="app-version" content="20261201-173235">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -290,7 +290,9 @@ main{padding:0 var(--gut) calc(var(--navb) + var(--navh) + 40px)}
 .eyebrow{position:relative;display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:var(--acc);letter-spacing:.06em;min-height:18px}
 .eyebrow .ic{width:14px;height:14px}
 .eyebrow .ok{font-weight:500;color:var(--mut);margin-left:8px}.eyebrow .ok .ic{vertical-align:-2px;margin-right:2px}
-.eyebrow input[type=date]{position:absolute;inset:-8px -6px;opacity:0;width:auto;min-height:0;padding:0;border:0;font-size:16px}
+.dateh{position:relative;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.dateh .ic{width:20px;height:20px;color:var(--mut);margin-top:6px}
+.dateh input[type=date]{position:absolute;inset:-8px -6px;opacity:0;width:auto;min-height:0;padding:0;border:0;font-size:16px}
 .rb{display:flex;gap:8px;padding-bottom:4px;flex-shrink:0}
 .cbtn{width:38px;height:38px;border-radius:19px;background:var(--surface);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;border:0;box-shadow:0 0 0 .5px rgba(14,22,48,.08)}
 .cbtn .ic{width:20px;height:20px}
@@ -730,8 +732,9 @@ function entryCard(e, prev, next) {
 function pageHead() {
   const sync = fsReady ? `<span class="ok">${ic('check')}已同步 ${fsLast ? hhmm(fsLast) : ''}</span>` : '';
   if (tab === 'today') {
-    const d = S.draft, [y, m, dd] = d.date.split('-').map(Number), isToday = d.date === todayStr();
-    return `<div class="ph"><div><label class="eyebrow" title="改日期">${m}月${dd}日 星期${WEEK[new Date(y, m - 1, dd).getDay()]}${ic('chevD')}<input type="date" id="draftDate" value="${d.date}"></label>${sync}<h1>${isToday ? '今天的訓練' : '這天的訓練'}</h1></div>
+    const d = S.draft, [y, m, dd] = d.date.split('-').map(Number);
+    // 標題直接是日期（使用者覺得「今天的訓練」多餘），點日期可以改
+    return `<div class="ph"><div>${sync ? `<div class="eyebrow">${sync}</div>` : ''}<label class="dateh" title="改日期"><h1>${m}月${dd}日 星期${WEEK[new Date(y, m - 1, dd).getDay()]}</h1>${ic('chevD')}<input type="date" id="draftDate" value="${d.date}"></label></div>
       <div class="rb"><button class="cbtn" data-act="todayMenu" title="更多">${ic('more')}</button></div></div>`;
   }
   if (tab === 'lib' && libCat) {
@@ -1147,7 +1150,7 @@ $('#app').addEventListener('input', ev => {
   $('#libRes').innerHTML = libQ.trim() ? libResults() : libHome();
 });
 // 電腦：點上面的日期也打開日曆（手機直接點到透明的日期欄）
-$('#app').addEventListener('click', ev => { const l = ev.target.closest('.eyebrow'), d = l && l.querySelector('input[type=date]'); if (d && d.showPicker && ev.target !== d) try { d.showPicker(); } catch (e) {} });
+$('#app').addEventListener('click', ev => { const l = ev.target.closest('.dateh'), d = l && l.querySelector('input[type=date]'); if (d && d.showPicker && ev.target !== d) try { d.showPicker(); } catch (e) {} });
 $('#app').addEventListener('change', ev => {
   const t = ev.target;
   if (t.id === 'draftDate') { S.draft.date = t.value || todayStr(); }
