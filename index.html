@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261201-181410">
+<meta name="app-version" content="20261201-181719">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -269,7 +269,7 @@ canvas{display:block;width:100%;height:220px;margin-bottom:4px}
   canvas{height:200px}
   /* 彈出視窗：從下面滑上來，上面有一條可以看出是「拉起來的面板」 */
   .sheet{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
-  .sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 2px}
+  .sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:#cdd3dd;margin:8px auto 2px;cursor:grab}
   .sheet .primary{padding:14px}
 }
 /* 觸控裝置：按下去時有回饋 */
@@ -1088,6 +1088,65 @@ $('#app').addEventListener('click', ev => {
   }
   save(); render();
 });
+
+// ---------- 彈出面板：按住上面的橫槓（或面板捲到最上面時任何地方）往下拖就關掉，跟 iPhone 一樣 ----------
+let sd = null;
+function sheetCancel() {  // 跟按「取消」一樣：從「加入動作」打開的編輯畫面會回到清單
+  if (editorBack) { openPicker(editorBack); render(); return; }
+  closeModal(); render();
+}
+function sdStart(y, fromTop) {
+  const sh = $('#modal .sheet'); if (!sh) return;
+  if (!fromTop && sh.scrollTop > 0) return;  // 面板捲到下面時，往下滑是捲動，不是關掉
+  sd = { sh, y0: y, dy: 0, v: 0, active: fromTop, last: [y, Date.now()] };
+}
+function sdMove(y, ev) {
+  if (!sd) return;
+  const dy = y - sd.y0;
+  if (!sd.active) {
+    if (dy > 6 && sd.sh.scrollTop <= 0) sd.active = true;
+    else { if (dy < -6) sd = null; return; }  // 往上滑：交給面板自己捲動
+  }
+  if (ev.cancelable) ev.preventDefault();
+  const now = Date.now();
+  sd.v = (y - sd.last[0]) / Math.max(1, now - sd.last[1]); sd.last = [y, now];
+  sd.dy = Math.max(0, dy);
+  sd.sh.style.transition = 'none'; sd.sh.style.transform = `translateY(${sd.dy}px)`;
+  $('#modal').style.backgroundColor = `rgba(10,20,74,${(0.28 * Math.max(0, 1 - sd.dy / sd.sh.offsetHeight)).toFixed(3)})`;
+}
+function sdEnd() {
+  if (!sd) return;
+  const { sh, dy, v, active } = sd; sd = null;
+  if (!active) return;
+  const m = $('#modal');
+  if (dy > Math.min(120, sh.offsetHeight * 0.25) || (v > 0.5 && dy > 24)) {  // 拖得夠遠、或往下甩 → 關掉
+    sh.style.transition = 'transform .22s ease-in'; sh.style.transform = 'translateY(105%)';
+    m.style.transition = 'background-color .22s'; m.style.backgroundColor = 'rgba(10,20,74,0)';
+    setTimeout(() => { m.style.transition = ''; m.style.backgroundColor = ''; sheetCancel(); }, 230);
+  } else {  // 不夠遠 → 彈回原位
+    sh.style.transition = 'transform .3s cubic-bezier(.32,.72,0,1)'; sh.style.transform = '';
+    m.style.backgroundColor = '';
+  }
+}
+{
+  const m = $('#modal');
+  m.addEventListener('touchstart', ev => {
+    const sh = ev.target.closest('.sheet'); if (!sh || ev.touches.length > 1 || ev.target.closest('input,textarea,select')) return;
+    const y = ev.touches[0].clientY;
+    sdStart(y, y - sh.getBoundingClientRect().top < 44);  // 最上面 44px（橫槓那一帶）一按就能拖
+  }, { passive: true });
+  m.addEventListener('touchmove', ev => { if (sd) sdMove(ev.touches[0].clientY, ev); }, { passive: false });
+  m.addEventListener('touchend', sdEnd);
+  m.addEventListener('touchcancel', sdEnd);
+  // 電腦：用滑鼠按住上面的橫槓往下拖
+  m.addEventListener('pointerdown', ev => {
+    if (ev.pointerType !== 'mouse') return;
+    const sh = ev.target.closest('.sheet'); if (!sh || ev.clientY - sh.getBoundingClientRect().top > 32) return;
+    sdStart(ev.clientY, true);
+  });
+  document.addEventListener('pointermove', ev => { if (sd && ev.pointerType === 'mouse') sdMove(ev.clientY, ev); });
+  document.addEventListener('pointerup', ev => { if (sd && ev.pointerType === 'mouse') sdEnd(); });
+}
 
 // ---------- 拖曳排序（今天頁，同一個分類裡上下拖） ----------
 // 按住左邊的把手馬上拿起來；或在卡片空白處長按 0.35 秒拿起來。拿起來的卡片跟著手指走，放開就落到空格的位置。
