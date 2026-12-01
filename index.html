@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261201-173235">
+<meta name="app-version" content="20261201-173327">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -709,7 +709,7 @@ function entryCard(e, prev, next) {
   const fs = fieldsOf(e), vis = FKEYS.filter(f => fs[f]);
   const inSS = e.ssNext || (prev && prev.ssNext);
   const ed = edit && edit.eid === e.id && e.segs[edit.si] && fs[edit.f] ? edit : null;
-  const last = lastText(e.exId);
+  // 卡片上不顯示「上次…」（使用者覺得多餘），只在 ⋯ 選單的標題下面看得到
   const multi = e.segs.length > 1;
   const nums = vis.length ? e.segs.map((g, si) => `<div class="big ${multi ? 'multi' : ''}" data-si="${si}">${si ? `<span class="segl">${g.d ? '降至' : '第' + (si + 1) + '段'}</span>` : ''}${vis.map(f => {
       const v = g[f], on = ed && ed.si === si && ed.f === f;
@@ -725,7 +725,7 @@ function entryCard(e, prev, next) {
   }
   const note = e.note || e.noteOpen ? `<input class="note" data-note="1" value="${esc(e.note || '')}" placeholder="備註，例如：最後一組失敗、需要幫補">` : '';
   return `<div class="card ${inSS ? 'ss' : ''} ${e.ssNext && next ? 'ssn' : ''} ${ed ? 'ed' : ''}" data-eid="${e.id}">
-    <div class="ct"><span class="grip" data-drag="1" title="按住拖曳，調整順序">${ic('grip')}</span><div class="ctt"><div class="name">${inSS ? '<span class="sstag">超級組</span>' : ''}${esc(e.name)}</div>${last ? `<div class="last">${esc(last)}</div>` : ''}</div><button class="dots" data-act="menu" title="更多">${ic('more')}</button></div>
+    <div class="ct"><span class="grip" data-drag="1" title="按住拖曳，調整順序">${ic('grip')}</span><div class="ctt"><div class="name">${inSS ? '<span class="sstag">超級組</span>' : ''}${esc(e.name)}</div></div><button class="dots" data-act="menu" title="更多">${ic('more')}</button></div>
     ${nums}${panel}${note}
   </div>`;
 }
