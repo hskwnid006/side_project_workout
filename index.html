@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261201-183157">
+<meta name="app-version" content="20261201-183534">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -441,14 +441,13 @@ body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
 @keyframes sheetDown{from{transform:none}to{transform:translateY(100%)}}
 @keyframes popIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes popOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(12px) scale(.97)}}
-@keyframes dimIn{from{background-color:rgba(10,20,74,0)}}
 @keyframes dimOut{to{background-color:rgba(10,20,74,0)}}
-#modal.in{animation:dimIn .3s ease-out}
+/* 背景的暗色一打開就到位、不做淡入：iPhone 會在面板出現那一刻抓背景色去塗最上面的狀態列，淡入的話抓到的是透明，狀態列就變白 */
 #modal.in .sheet{animation:sheetUp .45s cubic-bezier(.32,.72,0,1)}
 #modal.out{animation:dimOut .24s ease-in forwards;pointer-events:none}
 #modal.out .sheet{animation:sheetDown .24s cubic-bezier(.4,0,1,1) forwards}
 @media (min-width:700px){#modal.in .sheet{animation:popIn .28s cubic-bezier(.32,.72,0,1)}#modal.out .sheet{animation:popOut .2s ease-in forwards}}
-@media (prefers-reduced-motion:reduce){#modal.in,#modal.in .sheet,#modal.out,#modal.out .sheet{animation:none}}
+@media (prefers-reduced-motion:reduce){#modal.in .sheet,#modal.out,#modal.out .sheet{animation:none}}
 
 .sheet{background:var(--bg);border-radius:22px 22px 0 0}
 .sheet h2{margin:16px 0 10px;flex-wrap:wrap;row-gap:2px}
@@ -941,19 +940,15 @@ function libHome() {
 // ---------- 彈出視窗 ----------
 // 打開面板：從下面滑上來、背景慢慢變暗（面板已經開著、只是換內容時不重播動畫）
 let closeT = null;
-// iPhone 主畫面 App 的狀態列（最上面時間、電量那條）不在網頁裡，蓋不到暗色；改它的顏色（theme-color）跟著變暗
-const THEME = '#f3f5f9', THEME_DIM = '#b2b6c8';  // THEME_DIM = 底色 #f3f5f9 疊上 28% 的 #0a144a
-const setTheme = c => { const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = c; };
 function modal(html) {
   const m = $('#modal'), fresh = m.hidden || !!closeT;
   clearTimeout(closeT); closeT = null; m.classList.remove('out');
   m.innerHTML = `<div class="sheet">${html}</div>`; m.hidden = false;
-  if (fresh) { m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); setTheme(THEME_DIM); }
+  if (fresh) { m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); }
 }
 // 關掉面板：滑下去再藏起來；instant = 直接藏（例如已經用手拖下去了）
 function closeModal(instant) {
   const m = $('#modal'); pickerCat = null; editorBack = null;
-  setTheme(THEME);
   const done = () => { closeT = null; m.classList.remove('out', 'in'); m.hidden = true; m.innerHTML = ''; };
   clearTimeout(closeT);
   if (instant === true || m.hidden || !m.querySelector('.sheet') || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
