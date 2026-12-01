@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261201-173816">
+<meta name="app-version" content="20261201-181410">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -327,6 +327,8 @@ h2 small{font-size:14px;font-weight:500;color:var(--mut2,#9aa3b5);margin-left:6p
 .sstag{font-size:11px;font-weight:700;color:var(--acc);letter-spacing:.08em;margin-right:6px;vertical-align:2px}
 .dots{width:32px;height:32px;border-radius:16px;background:#f1f3f7;color:var(--mut);border:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin:-2px -4px 0 0}
 .dots .ic{width:18px;height:18px}
+.delb{width:32px;height:32px;border-radius:16px;background:#fbeeec;color:var(--danger);border:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin:-2px 8px 0 0}
+.delb .ic{width:17px;height:17px}
 .big{display:flex;align-items:flex-end;margin-top:10px}
 .big+.big{margin-top:6px}
 .segl{flex:0 0 auto;align-self:center;font-size:12px;font-weight:700;color:var(--acc);background:var(--soft);border-radius:8px;padding:2px 7px;margin-right:10px}
@@ -391,6 +393,7 @@ body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
 .hcard .hhead{padding:15px 0}
 .hcard .hd b{font-size:17px;font-weight:700}
 .hcard .hd small{background:var(--soft);color:var(--acc);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:500}
+.hcard .hd small.coach{background:#e6f4ea;color:#1b7a43}  /* 教練課用綠色，一眼跟自己練分開 */
 .hcard .preview{background:#f5f7fb;box-shadow:none;border-radius:12px}
 .hcard.open{padding-bottom:14px}
 .hcard .row.wrap{gap:8px}
@@ -458,7 +461,7 @@ body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
   .chip{min-height:0;padding:6px 12px;font-size:14px}
   .litem,.pitem{min-height:52px}
 }
-@media (hover:none){.bn:active b{opacity:.6}.tile:active,.cbtn:active,.dots:active,.mlist button:active{background:var(--hover)}.chip:active{opacity:.7}}
+@media (hover:none){.bn:active b{opacity:.6}.delb:active{background:#f6dcd8}.tile:active,.cbtn:active,.dots:active,.mlist button:active{background:var(--hover)}.chip:active{opacity:.7}}
 </style>
 </head>
 <body>
@@ -751,7 +754,7 @@ function entryCard(e, prev, next) {
   }
   const note = e.note || e.noteOpen ? `<input class="note" data-note="1" value="${esc(e.note || '')}" placeholder="備註，例如：最後一組失敗、需要幫補">` : '';
   return `<div class="card ${inSS ? 'ss' : ''} ${e.ssNext && next ? 'ssn' : ''} ${ed ? 'ed' : ''}" data-eid="${e.id}">
-    <div class="ct"><span class="grip" data-drag="1" title="按住拖曳，調整順序">${ic('grip')}</span><div class="ctt"><div class="name">${inSS ? '<span class="sstag">超級組</span>' : ''}${esc(e.name)}</div></div><button class="dots" data-act="menu" title="更多">${ic('more')}</button></div>
+    <div class="ct"><span class="grip" data-drag="1" title="按住拖曳，調整順序">${ic('grip')}</span><div class="ctt"><div class="name">${inSS ? '<span class="sstag">超級組</span>' : ''}${esc(e.name)}</div></div><button class="delb" data-act="del" title="從今天移除">${ic('trash')}</button><button class="dots" data-act="menu" title="更多">${ic('more')}</button></div>
     ${nums}${panel}${note}
   </div>`;
 }
@@ -792,8 +795,7 @@ function entryMenu(e) {
   modal(`<div class="msh"><b>${esc(e.name)}</b>${last ? `<small>${esc(last)}</small>` : ''}</div>
     <div class="mlist" data-meid="${e.id}"><button data-act="m_note">${ic('note')}${e.note ? '修改備註' : '加備註'}</button>
     ${next ? `<button data-act="m_link">${ic('link')}${e.ssNext ? '取消和下一個的超級組' : '和下一個動作做超級組'}</button>` : ''}
-    ${canEdit ? `<button data-act="m_edit">${ic('pencil')}編輯動作（預設值、欄位）</button>` : ''}
-    <button class="red" data-act="m_del">${ic('trash')}從今天移除</button></div>
+    ${canEdit ? `<button data-act="m_edit">${ic('pencil')}編輯動作（預設值、欄位）</button>` : ''}</div>
     <button class="mcancel" data-act="closeModal">取消</button>`);
 }
 function todayMenu() {
@@ -809,7 +811,7 @@ function vHist() {
   return '<div style="height:14px"></div>' + logs.map(l => {
     const open = openLogs.has(l.id);
     return `<div class="hcard ${open ? 'open' : ''}" data-lid="${l.id}">
-    <div class="row between hhead" data-act="toggleLog"><span class="hd"><b>${longDate(l.date)}</b>${l.who ? `<small>${l.who === '教練' ? '教練課' : '自己練'}</small>` : ''}</span><span class="muted">${l.entries.length} 個動作 ${ic(open ? 'chevD' : 'chevR', 'chev')}</span></div>
+    <div class="row between hhead" data-act="toggleLog"><span class="hd"><b>${longDate(l.date)}</b>${l.who ? `<small class="${l.who === '教練' ? 'coach' : ''}">${l.who === '教練' ? '教練課' : '自己練'}</small>` : ''}</span><span class="muted">${l.entries.length} 個動作 ${ic(open ? 'chevD' : 'chevR', 'chev')}</span></div>
     ${open ? `<pre class="preview">${esc(dayText(l.date, l.entries))}</pre>
     <div class="row wrap"><button class="sm" data-act="copyLog">${ic('copy')}複製這天的文字</button><button class="sm" data-act="redoLog">${ic('repeat')}照這天再練一次</button><button class="sm" data-act="editLog">${ic('pencil')}修改這天</button><button class="sm danger" data-act="delLog">${ic('trash')}刪除這天</button></div>` : ''}
   </div>`;
@@ -1043,7 +1045,7 @@ $('#app').addEventListener('click', ev => {
     case 'editEntryEx': openExEditor(e.exId); return;
     case 'addSeg': e.segs.push(clone(e.segs[e.segs.length - 1])); if (edit) edit = { ...edit, si: e.segs.length - 1 }; break;
     case 'delSeg': e.segs.splice(si, 1); edit = null; break;
-    case 'del': ents.splice(ents.indexOf(e), 1); break;
+    case 'del': ents.splice(ents.indexOf(e), 1); if (edit && edit.eid === e.id) edit = null; break;  // 卡片右上角的紅色垃圾桶：直接移除
     case 'up': case 'down': {
       const same = ents.filter(x => x.cat === e.cat), k = same.indexOf(e), o = same[k + (act === 'up' ? -1 : 1)];
       if (!o) return;
