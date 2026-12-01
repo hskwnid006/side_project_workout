@@ -1,5 +1,5 @@
 // 離線用：有網路時一律拿最新版（並順便存一份），沒網路時用存下來的那份
-const CACHE = 'liftlog-20261201-181719';
+const CACHE = 'liftlog-20261201-181813';
 const FILES = ['./', './index.html', './manifest.json', './app-icon-180.png', './app-icon-192.png', './app-icon-512.png'];
 
 self.addEventListener('install', e => {
