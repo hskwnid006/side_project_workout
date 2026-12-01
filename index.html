@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261201-183534">
+<meta name="app-version" content="20261201-183944">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -441,13 +441,12 @@ body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
 @keyframes sheetDown{from{transform:none}to{transform:translateY(100%)}}
 @keyframes popIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes popOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(12px) scale(.97)}}
-@keyframes dimOut{to{background-color:rgba(10,20,74,0)}}
 /* 背景的暗色一打開就到位、不做淡入：iPhone 會在面板出現那一刻抓背景色去塗最上面的狀態列，淡入的話抓到的是透明，狀態列就變白 */
 #modal.in .sheet{animation:sheetUp .45s cubic-bezier(.32,.72,0,1)}
-#modal.out{animation:dimOut .24s ease-in forwards;pointer-events:none}
+#modal.out{pointer-events:none}  /* 關掉時暗色也不淡出，面板滑下去後一次消失（不然狀態列和下面顏色會短暫不一樣） */
 #modal.out .sheet{animation:sheetDown .24s cubic-bezier(.4,0,1,1) forwards}
 @media (min-width:700px){#modal.in .sheet{animation:popIn .28s cubic-bezier(.32,.72,0,1)}#modal.out .sheet{animation:popOut .2s ease-in forwards}}
-@media (prefers-reduced-motion:reduce){#modal.in .sheet,#modal.out,#modal.out .sheet{animation:none}}
+@media (prefers-reduced-motion:reduce){#modal.in .sheet,#modal.out .sheet{animation:none}}
 
 .sheet{background:var(--bg);border-radius:22px 22px 0 0}
 .sheet h2{margin:16px 0 10px;flex-wrap:wrap;row-gap:2px}
@@ -1142,21 +1141,17 @@ function sdMove(y, ev) {
   const now = Date.now();
   sd.v = (y - sd.last[0]) / Math.max(1, now - sd.last[1]); sd.last = [y, now];
   sd.dy = Math.max(0, dy);
-  sd.sh.style.transition = 'none'; sd.sh.style.transform = `translateY(${sd.dy}px)`;
-  $('#modal').style.backgroundColor = `rgba(10,20,74,${(0.28 * Math.max(0, 1 - sd.dy / sd.sh.offsetHeight)).toFixed(3)})`;
+  sd.sh.style.transition = 'none'; sd.sh.style.transform = `translateY(${sd.dy}px)`;  // 背景暗色不跟著變淡（狀態列跟不上，顏色會不一致）
 }
 function sdEnd() {
   if (!sd) return;
   const { sh, dy, v, active } = sd; sd = null;
   if (!active) return;
-  const m = $('#modal');
   if (dy > Math.min(120, sh.offsetHeight * 0.25) || (v > 0.5 && dy > 24)) {  // 拖得夠遠、或往下甩 → 關掉
     sh.style.transition = 'transform .22s ease-in'; sh.style.transform = 'translateY(105%)';
-    m.style.transition = 'background-color .22s'; m.style.backgroundColor = 'rgba(10,20,74,0)';
-    setTimeout(() => { m.style.transition = ''; m.style.backgroundColor = ''; sheetCancel(); }, 230);
+    setTimeout(sheetCancel, 230);
   } else {  // 不夠遠 → 彈回原位
     sh.style.transition = 'transform .3s cubic-bezier(.32,.72,0,1)'; sh.style.transform = '';
-    m.style.backgroundColor = '';
   }
 }
 {
