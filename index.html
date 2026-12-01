@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261201-182707">
+<meta name="app-version" content="20261201-182908">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -290,7 +290,8 @@ main{padding:0 var(--gut) calc(var(--navb) + var(--navh) + 40px)}
 .eyebrow .ic{width:14px;height:14px}
 .eyebrow .ok{font-weight:500;color:var(--mut);margin-left:8px}.eyebrow .ok .ic{vertical-align:-2px;margin-right:2px}
 .dateh{position:relative;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
-.dateh .ic{width:20px;height:20px;color:var(--mut);margin-top:6px}
+.dateh h1,.ph .dateh h1{font-size:24px}  /* 今天頁的日期標題小一點（使用者覺得太大） */
+.dateh .ic{width:18px;height:18px;color:var(--mut);margin-top:4px}
 .dateh input[type=date]{position:absolute;inset:-8px -6px;opacity:0;width:auto;min-height:0;padding:0;border:0;font-size:16px}
 .rb{display:flex;gap:8px;padding-bottom:4px;flex-shrink:0}
 .cbtn{width:38px;height:38px;border-radius:19px;background:var(--surface);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;border:0;box-shadow:0 0 0 .5px rgba(14,22,48,.08)}
@@ -938,15 +939,19 @@ function libHome() {
 // ---------- 彈出視窗 ----------
 // 打開面板：從下面滑上來、背景慢慢變暗（面板已經開著、只是換內容時不重播動畫）
 let closeT = null;
+// iPhone 主畫面 App 的狀態列（最上面時間、電量那條）不在網頁裡，蓋不到暗色；改它的顏色（theme-color）跟著變暗
+const THEME = '#f3f5f9', THEME_DIM = '#b2b6c8';  // THEME_DIM = 底色 #f3f5f9 疊上 28% 的 #0a144a
+const setTheme = c => { const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = c; };
 function modal(html) {
   const m = $('#modal'), fresh = m.hidden || !!closeT;
   clearTimeout(closeT); closeT = null; m.classList.remove('out');
   m.innerHTML = `<div class="sheet">${html}</div>`; m.hidden = false;
-  if (fresh) { m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); }
+  if (fresh) { m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); setTheme(THEME_DIM); }
 }
 // 關掉面板：滑下去再藏起來；instant = 直接藏（例如已經用手拖下去了）
 function closeModal(instant) {
   const m = $('#modal'); pickerCat = null; editorBack = null;
+  setTheme(THEME);
   const done = () => { closeT = null; m.classList.remove('out', 'in'); m.hidden = true; m.innerHTML = ''; };
   clearTimeout(closeT);
   if (instant === true || m.hidden || !m.querySelector('.sheet') || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
@@ -991,8 +996,8 @@ function modalEditor(id, x) {
     <label class="check"><input type="checkbox" id="fSide" ${x.perSide ? 'checked' : ''}> 次數是「一邊」（例如：死蟲式一邊10下）</label>
     <label class="field"><span>重量每按一下加減（公斤）</span><input id="fStep" inputmode="decimal" value="${x.step ?? 2.5}"></label>
     <label class="field"><span>「加一片」的重量（公斤，留空 = 沒有這個按鈕；文字會直接加進重量）</span><input id="fPlate" inputmode="decimal" placeholder="例如 2" value="${x.plate ?? ''}"></label>
-    <div class="row"><button class="primary" data-act="saveEx" data-id="${id || ''}">儲存這個動作</button></div>
-    ${id ? `<div class="row" style="margin-top:10px"><button class="sm danger" data-act="delEx" data-id="${id}" style="flex:1;padding:12px">刪除這個動作</button></div>` : ''}
+    <div class="row"><button class="primary" data-act="saveEx" data-id="${id || ''}">儲存</button></div>
+    ${id ? `<div class="row" style="margin-top:10px"><button class="sm danger" data-act="delEx" data-id="${id}" style="flex:1;padding:12px">刪除</button></div>` : ''}
     <div class="row" style="margin-top:10px"><button class="sm" data-act="closeModal" style="flex:1;padding:12px">取消</button></div>`);
 }
 
