@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261201-182301">
+<meta name="app-version" content="20261201-182707">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -827,7 +827,7 @@ function vHist() {
     return `<div class="hcard ${open ? 'open' : ''}" data-lid="${l.id}">
     <div class="row between hhead" data-act="toggleLog"><span class="hd"><b>${longDate(l.date)}</b>${l.who ? `<small class="${l.who === '教練' ? 'coach' : ''}">${l.who === '教練' ? '教練課' : '自己練'}</small>` : ''}</span><span class="muted">${l.entries.length} 個動作 ${ic(open ? 'chevD' : 'chevR', 'chev')}</span></div>
     ${open ? `<pre class="preview">${esc(dayText(l.date, l.entries))}</pre>
-    <div class="row wrap"><button class="sm" data-act="copyLog">${ic('copy')}複製這天的文字</button><button class="sm" data-act="redoLog">${ic('repeat')}照這天再練一次</button><button class="sm" data-act="editLog">${ic('pencil')}修改這天</button><button class="sm danger" data-act="delLog">${ic('trash')}刪除這天</button></div>` : ''}
+    <div class="row wrap"><button class="sm" data-act="copyLog">${ic('copy')}複製文字</button><button class="sm" data-act="redoLog">${ic('repeat')}照這天再練一次</button><button class="sm" data-act="editLog">${ic('pencil')}修改</button><button class="sm danger" data-act="delLog">${ic('trash')}刪除</button></div>` : ''}
   </div>`;
   }).join('') + (all.length > logs.length ? `<button class="sm more" data-act="moreHist">再顯示 60 天（還有 ${all.length - logs.length} 天）</button>` : '');
 }
