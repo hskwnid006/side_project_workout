@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261201-182908">
+<meta name="app-version" content="20261201-183157">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -397,7 +397,9 @@ body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
 .hcard .hd small.coach{background:#e6f4ea;color:#1b7a43}  /* 教練課用綠色，一眼跟自己練分開 */
 .hcard .preview{background:#f5f7fb;box-shadow:none;border-radius:12px}
 .hcard.open{padding-bottom:14px}
-.hcard .row.wrap{gap:8px}
+.hcard .row.wrap{gap:6px;flex-wrap:nowrap}  /* 四個按鈕排成一行 */
+.hcard .row.wrap .sm{flex:1 1 auto;min-width:0;padding:8px 6px;gap:4px;font-size:13px;white-space:nowrap}
+.hcard .row.wrap .sm .ic{width:14px;height:14px}
 .sm{border:0;background:var(--soft);color:var(--acc);font-weight:500;border-radius:15px}
 .sm .ic{color:var(--acc)}
 @media (hover:hover){.sm:hover{background:#dde6f4}}
@@ -828,7 +830,7 @@ function vHist() {
     return `<div class="hcard ${open ? 'open' : ''}" data-lid="${l.id}">
     <div class="row between hhead" data-act="toggleLog"><span class="hd"><b>${longDate(l.date)}</b>${l.who ? `<small class="${l.who === '教練' ? 'coach' : ''}">${l.who === '教練' ? '教練課' : '自己練'}</small>` : ''}</span><span class="muted">${l.entries.length} 個動作 ${ic(open ? 'chevD' : 'chevR', 'chev')}</span></div>
     ${open ? `<pre class="preview">${esc(dayText(l.date, l.entries))}</pre>
-    <div class="row wrap"><button class="sm" data-act="copyLog">${ic('copy')}複製文字</button><button class="sm" data-act="redoLog">${ic('repeat')}照這天再練一次</button><button class="sm" data-act="editLog">${ic('pencil')}修改</button><button class="sm danger" data-act="delLog">${ic('trash')}刪除</button></div>` : ''}
+    <div class="row wrap"><button class="sm" data-act="copyLog">${ic('copy')}複製文字</button><button class="sm" data-act="redoLog">${ic('repeat')}再練一次</button><button class="sm" data-act="editLog">${ic('pencil')}修改</button><button class="sm danger" data-act="delLog">${ic('trash')}刪除</button></div>` : ''}
   </div>`;
   }).join('') + (all.length > logs.length ? `<button class="sm more" data-act="moreHist">再顯示 60 天（還有 ${all.length - logs.length} 天）</button>` : '');
 }
