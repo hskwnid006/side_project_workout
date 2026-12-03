@@ -20,7 +20,7 @@
 |---|---|
 | `index.html` | 整個 App（畫面、計算、存檔都在這裡） |
 | `sw.js` | 離線用的暫存：有網路時拿最新版，沒網路時用存下來的那份 |
-| `manifest.json`、`icon-*.png` | 加到主畫面時的名稱和圖示 |
+| `manifest.json`、`app-icon-*.png` | 加到主畫面時的名稱和圖示 |
 | `version.json` | 目前的版本號；網站發現新版會自動重新載入 |
 | `tools/bump_version.py` | 每次改網站、上傳前執行，更新版本號 |
 

@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261203-095928">
+<meta name="app-version" content="20261203-163052">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,56 +26,31 @@
    5. 圖示是同一套線條圖示（.ic），不用 emoji；不用彩色插圖、不用花俏的漸層
    6. 字型用系統字（iPhone 是蘋方＋SF），電腦沒有時用思源黑體 */
 :root{--bg:#f3f5f9;--surface:#ffffff;--line:#e3e8f0;--fg:#0e1630;--mut:#6b7487;--acc:#14469f;--acc-d:#0a144a;--mut2:#9aa3b5;--soft:#e9eff8;--hover:#eef2f8;--danger:#a44a3a;
-  --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Source Han Sans TC","思源黑體","Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;
-  --serif:var(--sans); /* 標題和數字也用思源黑體（使用者覺得襯線體太尖銳） */
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Source Han Sans TC","思源黑體","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
   color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation} /* 不要因為點兩下而放大畫面 */
 button{-webkit-touch-callout:none}
 html,body{margin:0;background:var(--bg);min-height:100vh;min-height:100dvh}
 @media (hover:hover){html{scrollbar-gutter:stable}} /* 電腦：捲軸的位置固定留著，換頁時畫面才不會左右跳（手機的捲軸不佔位置） */
-body{--gut:16px;--navh:63px;color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.45;-webkit-user-select:none;user-select:none}
+body{--gut:16px;color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.45;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-3.5px}
 
-/* 標題列：頁面標題（襯線體）＋一行真正有用的資訊 */
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 14px) var(--gut) 12px}
-header h1{margin:0;font-family:var(--serif);font-size:24px;font-weight:700;line-height:1.25;letter-spacing:.01em;font-variant-numeric:lining-nums}
-header p{margin:5px 0 0;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 14px}
-header p .ok .ic{width:14px;height:14px;margin-right:3px;vertical-align:-2px}
-main{padding:0 var(--gut) calc(92px + env(safe-area-inset-bottom))}
+/* 底部分頁列（浮起來的膠囊外觀在下面的 B 款區塊） */
+nav{position:fixed;z-index:5;display:flex;border-top:1px solid var(--line)} /* 每一頁的分頁按鈕都排在同樣的寬度裡 */
+nav button{flex:1;background:none;border:0;display:flex;align-items:center;justify-content:center}
+/* 分頁按鈕：圖示在上、文字在下 */
+nav button .pill{display:flex;flex-direction:column;align-items:center}
+@media (hover:hover){nav button:hover{color:var(--fg)}}
 
-/* 底部分頁列：貼底、整條到底，不懸浮 */
-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:0 max(16px,calc((100vw - 640px) / 2)) env(safe-area-inset-bottom)} /* 每一頁的分頁按鈕都排在同樣的寬度裡 */
-nav button{flex:1;min-height:62px;background:none;border:0;color:var(--mut);padding:5px 0;font-size:11px;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;transition:color .15s}
-/* 目前所在的分頁：圖示和文字一起包在一塊淡藍色的膠囊裡，文字變藍、變粗 */
-nav button .pill{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:68px;padding:5px 12px 4px;border-radius:16px}
-nav button .ic{width:22px;height:22px}@media (hover:hover){nav button:hover{color:var(--fg)}}
-nav button.on{color:var(--acc);font-weight:700}
-
-/* 小標題：襯線體＋一條細線 */
-h2{display:flex;align-items:baseline;font-size:14px;font-weight:700;letter-spacing:.12em;color:var(--fg);background:var(--soft);border-radius:10px;margin:22px 0 2px;padding:7px 12px}
-.cat-h{cursor:pointer;align-items:center;padding-right:4px;margin-top:10px!important}
-.cat-h .chev{width:16px;height:16px;margin:0 6px 0 -2px;color:var(--mut)}
-.hadd{margin-left:auto;display:inline-flex;align-items:center;gap:3px;background:none;border:0;border-radius:6px;padding:3px 8px;font-size:13px;font-weight:500;letter-spacing:0;color:var(--acc)}
-.hadd .ic{width:14px;height:14px}
-@media (hover:hover){.hadd:hover{background:#dde6f4}}
-h2 small{font-size:12px;font-weight:400;color:var(--mut);margin-left:10px;letter-spacing:.02em}
 .row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
 .muted{color:var(--mut);font-size:13px}
 
-/* 今天頁最上面的工具列 */
-.tbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:10px 0 0}
-.seg2{display:inline-flex;gap:18px}
-.seg2 button{border:0;background:none;padding:6px 0;font-size:14px;color:var(--mut);box-shadow:inset 0 -2px 0 transparent;transition:color .15s}@media (hover:hover){.seg2 button:hover{color:var(--fg)}}
-.seg2 button.on{color:var(--fg);font-weight:600;box-shadow:inset 0 -2px 0 var(--acc)}
-
-/* 每個動作是一列，用細線分隔（不是卡片） */
-.card{padding:9px 0}
 .hcard{border-bottom:1px solid var(--line)}
-.card.ss{padding-left:12px;border-left:2px solid var(--acc)}
-.name{font-weight:600;font-size:16px;word-break:break-all}
-.nrow{display:flex;align-items:center;min-width:0;margin-left:-6px}
+
+.name{word-break:break-all}
+
 /* 拖曳把手：按住它上下拖就能排順序 */
 .grip{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;color:#9aa0a6;cursor:grab;touch-action:none;border-radius:6px}
 .grip .ic{width:16px;height:16px}
@@ -87,52 +62,36 @@ h2 small{font-size:12px;font-weight:400;color:var(--mut);margin-left:10px;letter
 .slot{border-radius:12px;background:var(--soft);margin:2px 0}
 .card.slide{transition:transform .18s ease}
 body.dragmode,body.dragmode *{cursor:grabbing!important}
-.sstag{font-size:11px;font-weight:400;color:var(--acc);letter-spacing:.08em;margin-right:8px;vertical-align:1px}
-.tools{display:flex;flex-shrink:0;gap:2px}
-.tools button,.ib,.x{background:none;border:0;border-radius:8px;color:var(--mut);padding:4px 7px;line-height:0;transition:background .15s,color .15s}@media (hover:hover){.tools button:hover,.ib:hover,.x:hover{background:var(--hover);color:var(--fg)}}
-.tools button.on{color:var(--acc)}
-.ib{padding:6px 7px}.ib.pin{opacity:.4}@media (hover:hover){.ib.pin:hover{opacity:.8}}.ib.pin.on{opacity:1;color:var(--acc)}
-.x{flex-shrink:0;padding:6px 4px}
 
-/* 數字調整欄：數字用襯線體 */
-.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;align-items:center}
-.st{flex:0 1 128px;min-width:0;display:flex;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.st button{width:34px;flex-shrink:0;border:0;background:none;color:var(--mut);line-height:0;transition:background .12s,color .12s}@media (hover:hover){.st button:hover{background:var(--hover);color:var(--fg)}}
-.st button:active{background:var(--line)}
-.st label{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0 3px}
-.st input{width:100%;background:none;border:0;color:var(--fg);text-align:center;font-family:var(--serif);font-variant-numeric:lining-nums tabular-nums;font-size:18px;font-weight:600;line-height:1.1;padding:0;outline:none;-webkit-user-select:text;user-select:text}
-.st span{font-size:10px;color:var(--mut);letter-spacing:.06em}
-.pl{flex-shrink:0;background:none;border:1px solid var(--line);border-radius:8px;font-size:12px;padding:5px 8px;line-height:1.25;color:var(--mut)}@media (hover:hover){.pl:hover{background:var(--hover)}}
-.pl.on{border-color:var(--acc);color:var(--acc)}.pl small{font-size:10px}
-/* 「加一段」「備註」這類小動作：膠囊按鈕 */
-.chips{display:flex;flex-wrap:wrap;gap:18px;margin-top:4px}
-.chip{background:none;border:0;padding:4px 0;font-size:13px;font-weight:500;color:var(--acc);line-height:1.5}
+.ib{background:none;border:0;border-radius:8px;color:var(--mut);line-height:0;transition:background .15s,color .15s}@media (hover:hover){.ib:hover{background:var(--hover);color:var(--fg)}}
+
+.ib{padding:6px 7px}.ib.pin{opacity:.4}@media (hover:hover){.ib.pin:hover{opacity:.8}}.ib.pin.on{opacity:1;color:var(--acc)}
+
 @media (hover:hover){.chip:hover{text-decoration:underline}}
-.link{background:none;border:0;color:var(--mut);font-size:13px;padding:5px 0 0;transition:color .15s}@media (hover:hover){.link:hover{color:var(--fg)}}
-.link .ic{width:13px;height:13px;margin-right:4px;vertical-align:-1.5px}
+
 .note{width:100%;margin-top:6px}
 
-/* 「加入…」：一列文字加圖示，不用虛線框 */
+/* 「新增…動作」：一列文字加圖示（加入動作清單的最下面） */
 .add{display:flex;align-items:center;gap:8px;width:calc(100% + 16px);margin:0 -8px;padding:8px 8px;border:0;border-radius:8px;background:none;color:var(--fg);font-size:15px;text-align:left;transition:background .15s}@media (hover:hover){.add:hover{background:var(--hover)}}
 .add .ic{color:var(--mut)}
 
-/* 文字預覽：唯一保留底色的區塊，因為它就是要傳出去的內容 */
-.preview{white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-family:inherit;font-size:14px;line-height:1.75;margin:12px 0;-webkit-user-select:text;user-select:text}
+/* 文字預覽：要傳給教練的內容 */
+.preview{white-space:pre-wrap;background:var(--surface);font-family:inherit;font-size:14px;line-height:1.75;-webkit-user-select:text;user-select:text}
 .actions{display:flex;flex-direction:column;gap:8px}
 
-/* 主按鈕：深色、每頁只有一個；次要按鈕：外框 */
-.primary{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border:1px solid var(--acc);border-radius:10px;background:var(--acc);color:#fff;font-size:15px;font-weight:600;letter-spacing:.02em;transition:background .15s,transform .08s}@media (hover:hover){.primary:hover{background:#0a144a;border-color:#0a144a}}
+/* 主按鈕：深海藍、每頁只有一個；次要按鈕（.alt）：淡藍底 */
+.primary{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-size:15px;font-weight:600;transition:background .15s,transform .08s}@media (hover:hover){.primary:hover{background:#0a144a;border-color:#0a144a}}
 .primary:active{transform:translateY(1px)}
-.primary.alt{background:none;color:var(--acc);font-weight:500}@media (hover:hover){.primary.alt:hover{background:var(--hover);border-color:var(--acc)}}
-.sm{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:none;border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px;color:var(--fg);transition:background .15s,border-color .15s}@media (hover:hover){.sm:hover{background:var(--hover);border-color:#c4c7c5}}
-.sm .ic{width:15px;height:15px;color:var(--mut)}
+@media (hover:hover){.primary.alt:hover{background:var(--hover);border-color:var(--acc)}}
+.sm{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 11px;font-size:13px;transition:background .15s,border-color .15s}@media (hover:hover){.sm:hover{background:var(--hover);border-color:#c4c7c5}}
+.sm .ic{width:15px;height:15px}
 .sm.danger,.sm.danger .ic{color:var(--danger)}
 .more{width:100%;margin:14px 0;padding:11px}
 
 input[type=date],select,.field input,.field textarea,.note{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;font-family:inherit;outline:none;-webkit-user-select:text;user-select:text;transition:border-color .15s}
 input[type=date]:focus,select:focus,.field input:focus,.field textarea:focus,.note:focus{border-color:var(--fg)}
 .field input,.field textarea,.field select{width:100%}
-input.dateinp{padding:6px 8px;font-size:16px;min-height:38px}
+
 .note{font-size:16px;padding:8px 10px}
 
 /* 清單（動作庫、加入動作、設定）：一列一列，細線分隔 */
@@ -141,26 +100,26 @@ input.dateinp{padding:6px 8px;font-size:16px;min-height:38px}
 .litem small,.pitem small{color:var(--mut);font-size:13px;text-align:right;flex-shrink:0;max-width:50%}
 .litem .go{width:16px;height:16px;color:#bdc1c6}
 .litem .pinned{width:15px;height:15px;color:var(--acc);margin-right:6px;vertical-align:-2.5px}
-.prow{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--line)}
+.prow{display:flex;align-items:center;gap:2px}
 .prow .pitem{border-bottom:0}
 .sheet:has(.plist){max-height:94vh;max-height:94dvh}
 .pitem.on>span{font-weight:600}
 .pitem b{color:var(--acc);margin-right:6px}
 .note-txt{margin:14px 2px 0;font-size:13px;line-height:1.6;color:var(--mut)}
-.pin-h{font-size:12px;color:var(--mut);letter-spacing:.08em;margin:10px 0 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.pin-h{color:var(--mut);padding-bottom:4px}
 
-#modal{position:fixed;inset:0;background:rgba(14,22,48,.4);z-index:20;display:flex;align-items:flex-end}
+#modal{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end}
 #modal[hidden]{display:none}
-.sheet{background:var(--bg);width:100%;max-height:88vh;max-height:88dvh;overscroll-behavior:contain;overflow:auto;border-radius:14px 14px 0 0;padding:4px 18px calc(18px + env(safe-area-inset-bottom))}
-.sheet h2{margin:14px 0 6px}
+.sheet{width:100%;max-height:88vh;max-height:88dvh;overscroll-behavior:contain;overflow:auto;padding:4px 18px calc(18px + env(safe-area-inset-bottom))}
+
 .sheet .prow:first-of-type,.sheet h2+div>.prow:first-child{border-top:0}
 .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.field>span{font-size:13px;color:var(--mut)}
 .check{display:flex;gap:8px;align-items:center;margin-bottom:12px}
 .check input{width:18px;height:18px;accent-color:var(--acc)}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
 /* 編輯動作的欄位格：只顯示要記錄的欄位，右上角 × 拿掉；其他欄位在下面用「加欄位」加回來 */
 .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.fcell{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:5px 6px 4px 10px}
+.fcell{border:1px solid var(--line);background:var(--surface);padding:5px 6px 4px 10px}
 .fcell[hidden]{display:none}
 .fhead{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mut)}
 .frm{border:0;background:none;color:#9aa0a6;padding:2px;line-height:0;border-radius:6px}
@@ -171,25 +130,18 @@ input.dateinp{padding:6px 8px;font-size:16px;min-height:38px}
 .fadd .chip[hidden]{display:none}
 .frow{display:flex;align-items:baseline;gap:4px}
 .funit{flex-shrink:0;font-size:13px;color:var(--mut)}  /* 單位一直顯示在數字右邊 */
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:#fff;border-radius:8px;padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;white-space:nowrap}
+#toast{position:fixed;left:50%;transform:translateX(-50%);color:#fff;padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;white-space:nowrap}
 #toast.show{opacity:1}
 
-/* 進步頁：三個數字並排，用直線分隔（不是卡片） */
-.stats{display:flex;margin:4px 0 14px;border-bottom:1px solid var(--line)}
-.stat{flex:1;min-width:0;padding:12px 14px 14px;border-left:1px solid var(--line)}
-.stat:first-child{border-left:0;padding-left:0}
-.stat small{display:block;color:var(--mut);font-size:12px}
-.stat b{display:block;font-family:var(--serif);font-variant-numeric:lining-nums;font-size:28px;font-weight:700;line-height:1.15;margin:2px 0 1px;white-space:nowrap}
-.stat b i{font-style:normal;font-family:var(--sans);font-size:13px;font-weight:400;color:var(--mut);margin-left:3px}
 canvas{display:block;width:100%;height:220px;margin-bottom:4px}
-.hrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hrow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
 .hrow span:first-child{color:var(--mut);flex-shrink:0;font-variant-numeric:tabular-nums}
 .pr{font-weight:600}
-.tag{font-size:10px;font-weight:400;letter-spacing:.1em;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:0 5px;margin-left:8px;vertical-align:1px}
+.tag{font-size:10px;letter-spacing:.1em;padding:0 5px;margin-left:8px;vertical-align:1px}
 
 /* 紀錄頁：一天一列，點一下展開 */
-.hcard{padding:0}.hcard .hhead{padding:9px 0;cursor:pointer}@media (hover:hover){.hcard .hhead:hover{background:var(--hover)}}
-.hcard.open{padding-bottom:14px}
+.hcard .hhead{cursor:pointer}@media (hover:hover){.hcard .hhead:hover{background:var(--hover)}}
+
 .hcard .preview{margin:0 0 12px}
 .hd{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .hd b{font-weight:600;font-variant-numeric:tabular-nums}
@@ -199,13 +151,12 @@ canvas{display:block;width:100%;height:220px;margin-bottom:4px}
 .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
 .fbar span{flex:1 1 220px}
 @media (max-width:560px){.fbar span{flex-basis:100%}
-  .st{flex:1 1 28%} /* 窄螢幕：三個數字格平分一列，不要換行 */
 }
 
-/* 電腦版：內容置中，不要拉太寬（標題列和分頁列的線還是整條到底） */
+/* 電腦版：內容置中，不要拉太寬 */
 @media (min-width:700px){
   body{--gut:max(16px,calc((100vw - 640px) / 2))}
-  .sheet{max-width:640px;margin:0 auto;border-radius:14px}
+  .sheet{max-width:640px;margin:0 auto}
   #modal{align-items:center}
   /* 電腦版的「加入動作」清單排成兩欄，少滑一半 */
   .sheet:has(.plist){max-width:900px}
@@ -220,7 +171,7 @@ canvas{display:block;width:100%;height:220px;margin-bottom:4px}
   .today-side .preview{max-height:calc(100vh - 390px);overflow:auto}
 }
 
-/* 手機（iPhone 直拿，寬度 600px 以下）：按得到、看得清楚、少滑 */
+/* 「複製文字給教練」那一排（.mbar）：電腦版不顯示（右邊已經有按鈕） */
 .mbar{display:none}
 @media (max-width:959px){
   .today-side .actions{display:none}
@@ -228,44 +179,21 @@ canvas{display:block;width:100%;height:220px;margin-bottom:4px}
   body[data-tab=today] .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:calc(var(--navh) + env(safe-area-inset-bottom));z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:8px var(--gut)}
   .mbar .primary{padding:12px 10px;font-size:15px}
   .mbar .primary.alt{flex:0 0 auto;padding:12px 14px}
-  .mbar .ib{flex:0 0 auto;border:1px solid var(--line);border-radius:10px;padding:0 12px;color:var(--fg);display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:1}
   body[data-tab=today] main{padding-bottom:calc(var(--navh) + 84px + env(safe-area-inset-bottom))}
-  body[data-tab=today] #toast{bottom:calc(var(--navh) + 80px + env(safe-area-inset-bottom))}
+
 }
 @media (max-width:600px){
-  header{padding:calc(env(safe-area-inset-top) + 10px) var(--gut) 10px}
-  header h1{font-size:22px}
-  h2{margin:18px 0 2px}
-  /* 手指按的地方至少 36～44px */
-  .tools{gap:0}
-  .cat-h{min-height:44px}
-  .hadd{min-height:34px;padding:4px 10px;font-size:14px}
+
   .grip{width:34px;height:40px}
-  .nrow{margin-left:-8px}
-  .tools button,.x{min-width:36px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+
   .ib{min-width:42px;min-height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
-  .card{padding:10px 0}
-  .st{flex:1 1 28%;min-height:46px}
-  .st button{width:38px}
-  .st input{font-size:19px}
-  .pl{min-height:46px}
-  .link{font-size:14px;padding:8px 0 2px;min-height:34px}
-  .chips{margin-top:4px}
-  .chip{min-height:32px;padding:4px 0;font-size:14px}
+
   .add{padding:12px 8px;font-size:16px}
   .litem,.pitem{min-height:50px;padding:10px 2px;font-size:16px}
   .pin-h{margin-top:14px}
-  .hcard .hhead{padding:14px 0}
-  .hrow{padding:11px 0}
-  .seg2 button{padding:9px 0;font-size:15px}
+
   .sm{min-height:38px;padding:8px 12px;font-size:14px}
-  .tbar{gap:10px 10px}
-  .tbar>.row{gap:12px!important}
-  .seg2{gap:14px}
-  input.dateinp{max-width:148px}
-  .tbar>.sm{padding:8px 10px}
-  .stat{padding:10px 8px 12px}
-  .stat b{font-size:24px}
+
   canvas{height:200px}
   /* 彈出視窗：從下面滑上來，上面有一條可以看出是「拉起來的面板」 */
   .sheet{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
@@ -274,15 +202,14 @@ canvas{display:block;width:100%;height:220px;margin-bottom:4px}
 }
 /* 觸控裝置：按下去時有回饋 */
 @media (hover:none){
-  .chip:active,.tools button:active,.ib:active,.x:active,.add:active,.litem:active,.pitem:active,.sm:active,.hcard .hhead:active,.st button:active,.pl:active{background:var(--hover)}
+  .chip:active,.ib:active,.add:active,.litem:active,.pitem:active,.sm:active,.hcard .hhead:active{background:var(--hover)}
   .primary:active{opacity:.85}
 }
 
 /* ===================== B 款：大數字卡片 ===================== */
 body{--navb:calc(env(safe-area-inset-bottom) * .5 + 8px);--navh:62px;letter-spacing:.01em}
-header{display:none}  /* 標題改成畫在每一頁的最上面（.ph），跟著內容一起捲 */
 main{padding:0 var(--gut) calc(var(--navb) + var(--navh) + 40px)}
-.num,.big b,.pr b,.mini b,.stat b{font-variant-numeric:tabular-nums}
+.big b,.pr b,.mini b{font-variant-numeric:tabular-nums}
 /* 頁首：上面一行藍色小字，下面大標題，右邊圓形按鈕 */
 .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 0 0}
 .ph h1{margin:2px 0 0;font-size:32px;font-weight:700;line-height:1.2;letter-spacing:.02em}
@@ -314,7 +241,7 @@ h2 small{font-size:14px;font-weight:500;color:var(--mut2,#9aa3b5);margin-left:6p
 .sech{display:flex;justify-content:space-between;align-items:center;padding:24px 4px 10px}
 .addc{display:inline-flex;align-items:center;gap:2px;background:none;border:0;color:var(--acc);font-size:15px;font-weight:500;padding:6px 0 6px 10px}
 .addc .ic{width:16px;height:16px}
-.empty-cat{font-size:14px;color:var(--mut2,#9aa3b5);padding:0 4px 4px}
+
 /* 動作卡片 */
 .card{background:var(--surface);border-radius:18px;padding:12px 14px 14px;margin-bottom:10px;box-shadow:0 0 0 .5px rgba(14,22,48,.05)}
 .card.ss{border-left:0;padding-left:14px;box-shadow:inset 3px 0 0 var(--acc),0 0 0 .5px rgba(14,22,48,.05)}
@@ -324,7 +251,7 @@ h2 small{font-size:14px;font-weight:500;color:var(--mut2,#9aa3b5);margin-left:6p
 .ct .grip{width:22px;height:24px;margin:0 2px 0 -6px;color:#c3c9d4}
 .ctt{flex:1;min-width:0}
 .name{font-size:17px;font-weight:700;line-height:1.35}
-.last{font-size:13px;color:var(--mut);margin-top:1px}
+
 .sstag{font-size:11px;font-weight:700;color:var(--acc);letter-spacing:.08em;margin-right:6px;vertical-align:2px}
 .dots{width:32px;height:32px;border-radius:16px;background:#f1f3f7;color:var(--mut);border:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin:-2px 8px 0 0}
 .dots .ic{width:18px;height:18px}
@@ -462,7 +389,6 @@ body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
 .sheet .sm.danger{background:#fbeeec}
 .field input,.field textarea,.field select,input[type=date],.note{border-color:var(--line);border-radius:12px}
 .fcell{border-radius:14px}
-.tbar,.mbar .ib{display:none}
 /* 手機：底部固定的「複製文字給教練」（浮在分頁列上面） */
 @media (max-width:959px){
   body[data-tab=today] .mbar{left:16px;right:16px;bottom:calc(var(--navb) + var(--navh) + 10px);padding:0;border:0;background:none;gap:10px}
@@ -480,7 +406,6 @@ body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
 </style>
 </head>
 <body>
-<header id="hdr">練習紀錄</header>
 <main id="app"></main>
 <nav id="tabs"></nav>
 <div id="modal" hidden></div>
@@ -532,7 +457,6 @@ const shortDate = d => { const [, m, dd] = d.split('-'); return `${+m}/${+dd}`; 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 // 不是今年的日期，前面加上年份（例如 25/6/14）
 const yDate = d => d.slice(0, 4) === String(new Date().getFullYear()) ? shortDate(d) : `${d.slice(2, 4)}/${shortDate(d)}`;
-const weekday = d => { const [y, m, dd] = d.split('-').map(Number); return `（${WEEK[new Date(y, m - 1, dd).getDay()]}）`; };
 const longDate = d => { const [y, m, dd] = d.split('-').map(Number); return `${y === new Date().getFullYear() ? '' : y + '/'}${m}/${dd}（${WEEK[new Date(y, m - 1, dd).getDay()]}）`; };
 
 // ---------- 預設資料 ----------
@@ -909,7 +833,6 @@ function drawChart() {
   const lp = data[data.length - 1]; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x(data.length - 1), y(lp.v), 4.5, 0, Math.PI * 2); c.stroke();
 }
 
-const libOpen = new Set();  // （舊的）動作庫展開的分類；現在改成點進分類頁，留著給舊程式用
 const CAT_IC = { '熱身': 'fire', '核心訓練': 'core', '主訓練': 'dumbbell', '有氧': 'heart', '伸展': 'stretch', '滾筒按摩': 'roll' };
 const libRow = (x, showCat) => `<button class="litem" data-act="editEx" data-id="${x.id}"><span>${x.pinned ? ic('pin', 'pinned') : ''}${esc(x.name)}${showCat ? `<br><small style="float:none;max-width:none">${esc(x.cat)}</small>` : ''}</span><small>${esc(segsSummary(x.segs, x))}</small>${ic('chevR', 'go')}</button>`;
 function libResults() {
@@ -1061,31 +984,13 @@ $('#app').addEventListener('click', ev => {
       else { v = Math.round((v + d * step) * 100) / 100; if (v <= 0) v = null; }
       g[f] = v; break;
     }
-    case 'openSeg': e.open = true; break;
-    case 'openNote': e.noteOpen = true; break;
-    case 'note': {  // 點備註圖示：打開備註欄並直接可以打字；空的備註欄再點一次就收起來
-      e.noteOpen = !(e.noteOpen && !e.note);
-      save(); render();
-      const inp = e.noteOpen && document.querySelector(`[data-eid="${e.id}"] [data-note]`);
-      if (inp) inp.focus();
-      return;
-    }
     case 'plate': e.segs[si].p = !e.segs[si].p; break;
     case 'drop': e.segs[si].d = !e.segs[si].d; break;
-    case 'link': e.ssNext = !e.ssNext; break;
-    case 'editEntryEx': openExEditor(e.exId); return;
     case 'addSeg': e.segs.push(clone(e.segs[e.segs.length - 1])); if (edit) edit = { ...edit, si: e.segs.length - 1 }; break;
     case 'delSeg': e.segs.splice(si, 1); edit = null; break;
     case 'del': ents.splice(ents.indexOf(e), 1); if (edit && edit.eid === e.id) edit = null; break;  // 卡片右上角的紅色垃圾桶：直接移除
-    case 'up': case 'down': {
-      const same = ents.filter(x => x.cat === e.cat), k = same.indexOf(e), o = same[k + (act === 'up' ? -1 : 1)];
-      if (!o) return;
-      const i1 = ents.indexOf(e), i2 = ents.indexOf(o); [ents[i1], ents[i2]] = [ents[i2], ents[i1]]; break;
-    }
-    case 'clearDraft': if (!ents.length || confirm('清空今天的內容？')) { S.draft = { date: todayStr(), who: '自己', entries: [] }; edit = null; } break;
     case 'setWho': S.draft.who = b.dataset.who; break;
     case 'copyDraft': if (!ents.length) return toast('還沒有加入動作'); copy(dayText(S.draft.date, ents)); return;
-    case 'toPreview': $('.today-side').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
     case 'saveDraft': {
       if (!ents.length) return toast('還沒有加入動作');
       const ex = S.logs.find(l => l.date === S.draft.date);
@@ -1095,7 +1000,7 @@ $('#app').addEventListener('click', ev => {
     }
     case 'copyLog': copy(dayText(log.date, log.entries)); return;
     case 'redoLog': loadToDraft(log.entries, todayStr(), '自己'); return;
-    case 'editLog': if (loadToDraft(log.entries, log.date, log.who)) toast('改完按「存到紀錄」會覆蓋那天'); return;
+    case 'editLog': if (loadToDraft(log.entries, log.date, log.who)) toast('改完按「存檔」會覆蓋那天'); return;
     case 'delLog': if (confirm(`刪除 ${shortDate(log.date)} 的紀錄？`)) S.logs.splice(S.logs.indexOf(log), 1); break;
     case 'editEx': openExEditor(b.dataset.id); return;
     case 'newEx': openExEditor(null, b.dataset.cat); return;
@@ -1107,7 +1012,6 @@ $('#app').addEventListener('click', ev => {
       return;
     case 'export': exportData(); return;
     case 'moreHist': histLimit += 60; render(); return;
-    case 'toggleCat': { const c = b.dataset.cat; libOpen.has(c) ? libOpen.delete(c) : libOpen.add(c); render(); return; }
     case 'toggleLog': { const id = lcard.dataset.lid; openLogs.has(id) ? openLogs.delete(id) : openLogs.add(id); render(); return; }
     case 'fsConnect': fsConnect(); return;
     case 'fsCreate': fsCreate(); return;
@@ -1295,11 +1199,10 @@ $('#modal').addEventListener('click', ev => {
   if (act === 'closeModal') { if (editorBack) { openPicker(editorBack); render(); return; } closeModal(); render(); return; }
   if (act === 'editExP') { openExEditor(b.dataset.id, null, pickerCat); return; }
   if (act.startsWith('m_')) {  // 動作卡片右上角「⋯」選單
-    const e = findEntry(b.closest('[data-meid]').dataset.meid), ents = S.draft.entries;
+    const e = findEntry(b.closest('[data-meid]').dataset.meid);
     if (act === 'm_edit') { openExEditor(e.exId); return; }
     if (act === 'm_note') e.noteOpen = true;
     if (act === 'm_link') e.ssNext = !e.ssNext;
-    if (act === 'm_del') { ents.splice(ents.indexOf(e), 1); if (edit && edit.eid === e.id) edit = null; }
     closeModal(); save(); render();
     if (act === 'm_note') { const inp = document.querySelector(`[data-eid="${e.id}"] [data-note]`); if (inp) inp.focus(); }
     return;
@@ -1336,12 +1239,12 @@ $('#modal').addEventListener('click', ev => {
       S.draft.entries.forEach(e => {
         if (e.exId !== x.id) return;
         Object.assign(e, data, { fields: { ...data.fields } });
-        if (defChanged) { e.segs = [clone(seg)]; e.open = false; } // 改了預設值 → 今天的也直接套用
+        if (defChanged) e.segs = [clone(seg)]; // 改了預設值 → 今天的也直接套用
         e.segs.forEach(g => { for (const f in data.fields) if (!data.fields[f]) g[f] = null; });
       });
     } else {
       const x = { id: uid(), ...data, segs: [seg] };
-      S.exercises.push(x); libOpen.add(x.cat); if (tab === 'lib' && !back) libCat = x.cat;  // 新增後打開那個分類，馬上看得到
+      S.exercises.push(x); if (tab === 'lib' && !back) libCat = x.cat;  // 新增後打開那個分類，馬上看得到
       if (back) S.draft.entries.push(newEntryFrom(x)); // 從「加入」清單新增的，直接加進今天
     }
     save(); toast('已儲存');
@@ -1431,14 +1334,9 @@ const idbGet = k => idb('readonly', st => st.get(k));
 const idbSet = (k, v) => idb('readwrite', st => st.put(v, k));
 const idbDel = k => idb('readwrite', st => st.delete(k));
 const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-// 標題列：寫真正有用的資訊（今天頁是日期，其他頁是標題），下面一行是現況
+// 紀錄／進步／動作庫頁首上面那行藍色小字（今天頁的頁首在 pageHead 裡另外畫）
 function hdrMeta() {
   const logs = idx().sorted, last = logs[logs.length - 1];
-  if (tab === 'today') {
-    const n = S.draft.entries.length, isToday = S.draft.date === todayStr();
-    if (n) return [...(isToday ? ['今天'] : []), S.draft.who === '教練' ? '教練課' : '自己練', `${n} 個動作`];
-    return [];  // 還沒加動作時，標題下面不顯示任何字（使用者不要「上次訓練」那行）
-  }
   if (tab === 'hist') return logs.length ? [`共 ${logs.length} 天`, `最近一次 ${longDate(last.date)}`] : ['還沒有紀錄'];
   if (tab === 'prog') return [`${idx().byEx.size} 個動作有紀錄`];
   return [`${S.exercises.length} 個動作`, `${S.categories.length} 個分類`];
