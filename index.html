@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261203-163052">
+<meta name="app-version" content="20261203-175100">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,12 +27,13 @@
    6. 字型用系統字（iPhone 是蘋方＋SF），電腦沒有時用思源黑體 */
 :root{--bg:#f3f5f9;--surface:#ffffff;--line:#e3e8f0;--fg:#0e1630;--mut:#6b7487;--acc:#14469f;--acc-d:#0a144a;--mut2:#9aa3b5;--soft:#e9eff8;--hover:#eef2f8;--danger:#a44a3a;
   --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Source Han Sans TC","思源黑體","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
-  color-scheme:light}
+color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation} /* 不要因為點兩下而放大畫面 */
 button{-webkit-touch-callout:none}
 html,body{margin:0;background:var(--bg);min-height:100vh;min-height:100dvh}
-@media (hover:hover){html{scrollbar-gutter:stable}} /* 電腦：捲軸的位置固定留著，換頁時畫面才不會左右跳（手機的捲軸不佔位置） */
+body{max-width:480px;margin:0 auto}  /* 只做手機版：電腦打開時顯示在中間一條手機寬的欄位（手機比 480 窄，不受影響） */
+
 body{--gut:16px;color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.45;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-3.5px}
@@ -42,7 +43,6 @@ nav{position:fixed;z-index:5;display:flex;border-top:1px solid var(--line)} /* �
 nav button{flex:1;background:none;border:0;display:flex;align-items:center;justify-content:center}
 /* 分頁按鈕：圖示在上、文字在下 */
 nav button .pill{display:flex;flex-direction:column;align-items:center}
-@media (hover:hover){nav button:hover{color:var(--fg)}}
 
 .row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
 .muted{color:var(--mut);font-size:13px}
@@ -52,7 +52,7 @@ nav button .pill{display:flex;flex-direction:column;align-items:center}
 .name{word-break:break-all}
 
 /* 拖曳把手：按住它上下拖就能排順序 */
-.grip{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;color:#9aa0a6;cursor:grab;touch-action:none;border-radius:6px}
+.grip{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;color:#9aa0a6;cursor:grab;touch-action:none;border-radius:6px}
 .grip .ic{width:16px;height:16px}
 /* 拖曳：卡片「拿起來」跟著手指走，原本的位置留一個淡灰色的空格 */
 .card{-webkit-touch-callout:none}
@@ -63,27 +63,24 @@ nav button .pill{display:flex;flex-direction:column;align-items:center}
 .card.slide{transition:transform .18s ease}
 body.dragmode,body.dragmode *{cursor:grabbing!important}
 
-.ib{background:none;border:0;border-radius:8px;color:var(--mut);line-height:0;transition:background .15s,color .15s}@media (hover:hover){.ib:hover{background:var(--hover);color:var(--fg)}}
+.ib{background:none;border:0;border-radius:8px;color:var(--mut);line-height:0;transition:background .15s,color .15s}
 
-.ib{padding:6px 7px}.ib.pin{opacity:.4}@media (hover:hover){.ib.pin:hover{opacity:.8}}.ib.pin.on{opacity:1;color:var(--acc)}
-
-@media (hover:hover){.chip:hover{text-decoration:underline}}
+.ib.pin{opacity:.4}.ib.pin.on{opacity:1;color:var(--acc)}
 
 .note{width:100%;margin-top:6px}
 
 /* 「新增…動作」：一列文字加圖示（加入動作清單的最下面） */
-.add{display:flex;align-items:center;gap:8px;width:calc(100% + 16px);margin:0 -8px;padding:8px 8px;border:0;border-radius:8px;background:none;color:var(--fg);font-size:15px;text-align:left;transition:background .15s}@media (hover:hover){.add:hover{background:var(--hover)}}
+.add{display:flex;align-items:center;gap:8px;width:calc(100% + 16px);margin:0 -8px;border:0;border-radius:8px;background:none;color:var(--fg);text-align:left;transition:background .15s}
 .add .ic{color:var(--mut)}
 
 /* 文字預覽：要傳給教練的內容 */
 .preview{white-space:pre-wrap;background:var(--surface);font-family:inherit;font-size:14px;line-height:1.75;-webkit-user-select:text;user-select:text}
-.actions{display:flex;flex-direction:column;gap:8px}
 
 /* 主按鈕：深海藍、每頁只有一個；次要按鈕（.alt）：淡藍底 */
-.primary{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-size:15px;font-weight:600;transition:background .15s,transform .08s}@media (hover:hover){.primary:hover{background:#0a144a;border-color:#0a144a}}
+.primary{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-size:15px;font-weight:600;transition:background .15s,transform .08s}
 .primary:active{transform:translateY(1px)}
-@media (hover:hover){.primary.alt:hover{background:var(--hover);border-color:var(--acc)}}
-.sm{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 11px;font-size:13px;transition:background .15s,border-color .15s}@media (hover:hover){.sm:hover{background:var(--hover);border-color:#c4c7c5}}
+
+.sm{display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s}
 .sm .ic{width:15px;height:15px}
 .sm.danger,.sm.danger .ic{color:var(--danger)}
 .more{width:100%;margin:14px 0;padding:11px}
@@ -95,7 +92,7 @@ input[type=date]:focus,select:focus,.field input:focus,.field textarea:focus,.no
 .note{font-size:16px;padding:8px 10px}
 
 /* 清單（動作庫、加入動作、設定）：一列一列，細線分隔 */
-.litem,.pitem{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:7px 2px;font-size:15px;line-height:1.3;transition:background .15s}@media (hover:hover){.litem:hover,.pitem:hover{background:var(--hover)}}
+.litem,.pitem{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);line-height:1.3;transition:background .15s}
 .litem>span,.pitem>span{flex:1;min-width:0}
 .litem small,.pitem small{color:var(--mut);font-size:13px;text-align:right;flex-shrink:0;max-width:50%}
 .litem .go{width:16px;height:16px;color:#bdc1c6}
@@ -110,7 +107,7 @@ input[type=date]:focus,select:focus,.field input:focus,.field textarea:focus,.no
 
 #modal{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end}
 #modal[hidden]{display:none}
-.sheet{width:100%;max-height:88vh;max-height:88dvh;overscroll-behavior:contain;overflow:auto;padding:4px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet{width:100%;max-height:88vh;max-height:88dvh;overscroll-behavior:contain;overflow:auto}
 
 .sheet .prow:first-of-type,.sheet h2+div>.prow:first-child{border-top:0}
 .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.field>span{font-size:13px;color:var(--mut)}
@@ -133,77 +130,43 @@ input[type=date]:focus,select:focus,.field input:focus,.field textarea:focus,.no
 #toast{position:fixed;left:50%;transform:translateX(-50%);color:#fff;padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;white-space:nowrap}
 #toast.show{opacity:1}
 
-canvas{display:block;width:100%;height:220px;margin-bottom:4px}
+canvas{display:block;width:100%;margin-bottom:4px}
 .hrow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
 .hrow span:first-child{color:var(--mut);flex-shrink:0;font-variant-numeric:tabular-nums}
 .pr{font-weight:600}
 .tag{font-size:10px;letter-spacing:.1em;padding:0 5px;margin-left:8px;vertical-align:1px}
 
 /* 紀錄頁：一天一列，點一下展開 */
-.hcard .hhead{cursor:pointer}@media (hover:hover){.hcard .hhead:hover{background:var(--hover)}}
+.hcard .hhead{cursor:pointer}
 
 .hcard .preview{margin:0 0 12px}
 .hd{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .hd b{font-weight:600;font-variant-numeric:tabular-nums}
 .chev{width:16px;height:16px;color:var(--mut)}
 
-/* 資料檔提示：一行字加按鈕 */
-.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
-.fbar span{flex:1 1 220px}
-@media (max-width:560px){.fbar span{flex-basis:100%}
-}
-
-/* 電腦版：內容置中，不要拉太寬 */
-@media (min-width:700px){
-  body{--gut:max(16px,calc((100vw - 640px) / 2))}
-  .sheet{max-width:640px;margin:0 auto}
-  #modal{align-items:center}
-  /* 電腦版的「加入動作」清單排成兩欄，少滑一半 */
-  .sheet:has(.plist){max-width:900px}
-  .plist{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
-}
-/* 寬螢幕的「今天」頁：左邊選動作，右邊即時看文字預覽 */
-@media (min-width:960px){
-  body[data-tab=today]{--gut:max(24px,calc((100vw - 1180px) / 2))}
-  .today-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:56px;align-items:start}
-  .today-side{position:sticky;top:96px} /* 只有文字預覽那一格自己可以捲動，外面不要再多一條捲軸 */
-  .today-side h2{margin-top:20px}
-  .today-side .preview{max-height:calc(100vh - 390px);overflow:auto}
-}
-
-/* 「複製文字給教練」那一排（.mbar）：電腦版不顯示（右邊已經有按鈕） */
+/* 「複製文字給教練」那一排（.mbar）：只在今天頁顯示，固定在分頁列上方 */
 .mbar{display:none}
-@media (max-width:959px){
-  .today-side .actions{display:none}
-  /* 今天頁：「複製文字給教練」固定在分頁列上方，不用滑到最下面 */
-  body[data-tab=today] .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:calc(var(--navh) + env(safe-area-inset-bottom));z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:8px var(--gut)}
-  .mbar .primary{padding:12px 10px;font-size:15px}
-  .mbar .primary.alt{flex:0 0 auto;padding:12px 14px}
-  body[data-tab=today] main{padding-bottom:calc(var(--navh) + 84px + env(safe-area-inset-bottom))}
+body[data-tab=today] .mbar{display:flex;position:fixed;z-index:6;border-top:1px solid var(--line)}
 
-}
-@media (max-width:600px){
+.grip{width:34px;height:40px}
 
-  .grip{width:34px;height:40px}
+.ib{min-width:42px;min-height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 
-  .ib{min-width:42px;min-height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.add{padding:12px 8px;font-size:16px}
+.litem,.pitem{padding:10px 2px;font-size:16px}
+.pin-h{margin-top:14px}
 
-  .add{padding:12px 8px;font-size:16px}
-  .litem,.pitem{min-height:50px;padding:10px 2px;font-size:16px}
-  .pin-h{margin-top:14px}
+.sm{min-height:38px;padding:8px 12px;font-size:14px}
 
-  .sm{min-height:38px;padding:8px 12px;font-size:14px}
-
-  canvas{height:200px}
-  /* 彈出視窗：從下面滑上來，上面有一條可以看出是「拉起來的面板」 */
-  .sheet{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
-  .sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:#cdd3dd;margin:8px auto 2px;cursor:grab}
-  .sheet .primary{padding:14px}
-}
+canvas{height:200px}
+/* 彈出視窗：從下面滑上來，上面有一條可以看出是「拉起來的面板」 */
+.sheet{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:#cdd3dd;margin:8px auto 2px;cursor:grab}
+.sheet .primary{padding:14px}
 /* 觸控裝置：按下去時有回饋 */
 @media (hover:none){
-  .chip:active,.ib:active,.add:active,.litem:active,.pitem:active,.sm:active,.hcard .hhead:active{background:var(--hover)}
-  .primary:active{opacity:.85}
+.chip:active,.ib:active,.add:active,.litem:active,.pitem:active,.sm:active,.hcard .hhead:active{background:var(--hover)}
+.primary:active{opacity:.85}
 }
 
 /* ===================== B 款：大數字卡片 ===================== */
@@ -212,10 +175,9 @@ main{padding:0 var(--gut) calc(var(--navb) + var(--navh) + 40px)}
 .big b,.pr b,.mini b{font-variant-numeric:tabular-nums}
 /* 頁首：上面一行藍色小字，下面大標題，右邊圓形按鈕 */
 .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 0 0}
-.ph h1{margin:2px 0 0;font-size:32px;font-weight:700;line-height:1.2;letter-spacing:.02em}
+.ph h1{margin:2px 0 0;font-weight:700;line-height:1.2;letter-spacing:.02em}
 .eyebrow{position:relative;display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:var(--acc);letter-spacing:.06em;min-height:18px}
 .eyebrow .ic{width:14px;height:14px}
-.eyebrow .ok{font-weight:500;color:var(--mut);margin-left:8px}.eyebrow .ok .ic{vertical-align:-2px;margin-right:2px}
 .dateh{position:relative;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .dateh h1,.ph .dateh h1{font-size:24px}  /* 今天頁的日期標題小一點（使用者覺得太大） */
 .dateh .ic{width:18px;height:18px;color:var(--mut);margin-top:4px}
@@ -243,7 +205,7 @@ h2 small{font-size:14px;font-weight:500;color:var(--mut2,#9aa3b5);margin-left:6p
 .addc .ic{width:16px;height:16px}
 
 /* 動作卡片 */
-.card{background:var(--surface);border-radius:18px;padding:12px 14px 14px;margin-bottom:10px;box-shadow:0 0 0 .5px rgba(14,22,48,.05)}
+.card{background:var(--surface);border-radius:18px;margin-bottom:10px;box-shadow:0 0 0 .5px rgba(14,22,48,.05)}
 .card.ss{border-left:0;padding-left:14px;box-shadow:inset 3px 0 0 var(--acc),0 0 0 .5px rgba(14,22,48,.05)}
 .card.ss.ssn{margin-bottom:4px}
 .card.ed{box-shadow:0 0 0 1.5px var(--acc)}
@@ -280,10 +242,10 @@ h2 small{font-size:14px;font-weight:500;color:var(--mut2,#9aa3b5);margin-left:6p
 .ev input{width:4.2em;background:none;border:0;padding:0;text-align:right;font-family:inherit;font-size:26px;font-weight:700;color:var(--fg);outline:none;font-variant-numeric:tabular-nums;-webkit-user-select:text;user-select:text}
 .ev i{font-style:normal;font-size:14px;color:var(--mut);text-align:left;min-width:2em}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{background:var(--soft);border:0;border-radius:15px;padding:6px 12px;font-size:13px;font-weight:500;color:var(--acc);line-height:1.4;min-height:0}
+.chip{background:var(--soft);border:0;border-radius:15px;font-weight:500;color:var(--acc);line-height:1.4}
 .chip.on{background:var(--acc);color:#fff}
 .chip.ok{margin-left:auto;background:var(--acc);color:#fff}
-@media (hover:hover){.chip:hover{text-decoration:none;background:#dde6f4}.chip.on:hover,.chip.ok:hover{background:var(--acc-d)}}
+
 .card .note{margin-top:10px;background:#f5f7fb;border-color:transparent;border-radius:10px;font-size:15px}
 /* 選單（⋯）：從下面拉上來的面板，一列一個動作 */
 .msh{padding:14px 4px 4px}
@@ -296,19 +258,19 @@ h2 small{font-size:14px;font-weight:500;color:var(--mut2,#9aa3b5);margin-left:6p
 .mlist button.red,.mlist button.red .ic{color:var(--danger)}
 .mcancel{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--surface);color:var(--acc);font-size:17px;font-weight:700}
 /* 底部：浮起來的「複製」按鈕和膠囊分頁列 */
-nav{left:16px;right:16px;bottom:var(--navb);height:var(--navh);border:0;border-radius:31px;background:var(--surface);padding:5px;box-shadow:0 4px 18px rgba(14,22,48,.10),0 0 0 .5px rgba(14,22,48,.05)}
+nav{left:max(16px,calc(50vw - 224px));right:max(16px,calc(50vw - 224px));bottom:var(--navb);height:var(--navh);border:0;border-radius:31px;background:var(--surface);padding:5px;box-shadow:0 4px 18px rgba(14,22,48,.10),0 0 0 .5px rgba(14,22,48,.05)}
 nav button{min-height:0;height:100%;padding:0;border-radius:26px;font-size:10px;letter-spacing:.02em;color:var(--mut)}
 nav button .pill{width:100%;height:100%;min-width:0;justify-content:center;padding:0;border-radius:26px;gap:2px}
 nav button .ic{width:23px;height:23px}
 nav button.on{color:var(--acc);font-weight:700}
 nav button{position:relative;z-index:1;transition:color .25s}
 .navi{position:absolute;top:5px;bottom:5px;left:0;border-radius:26px;background:var(--soft);transition:transform .38s cubic-bezier(.32,.72,0,1),width .38s cubic-bezier(.32,.72,0,1)}  /* 淡藍膠囊滑到選中的分頁 */
-@media (min-width:700px){nav{left:50%;right:auto;width:420px;transform:translateX(-50%)}}
-@media (max-width:959px){body[data-tab=today]:after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--navb) + var(--navh) + 90px);background:linear-gradient(rgba(243,245,249,0),#f3f5f9 50%);pointer-events:none;z-index:4}}
+
+body[data-tab=today]:after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--navb) + var(--navh) + 90px);background:linear-gradient(rgba(243,245,249,0),#f3f5f9 50%);pointer-events:none;z-index:4}
 .preview{border:0;border-radius:18px;padding:16px;box-shadow:0 0 0 .5px rgba(14,22,48,.05);margin:0 0 12px}
 .primary{border-radius:14px;letter-spacing:.04em}
 .primary.alt{background:var(--soft);border-color:transparent;color:var(--acc);font-weight:700}
-@media (hover:hover){.primary.alt:hover{background:#dde6f4;border-color:transparent}}
+
 #toast{background:var(--acc-d);border-radius:14px;bottom:calc(var(--navb) + var(--navh) + 16px)}
 body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
 /* 灰底上的白色圓角清單（紀錄、進步、動作庫、設定） */
@@ -329,7 +291,7 @@ body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
 .hcard .row.wrap .sm .ic{width:14px;height:14px}
 .sm{border:0;background:var(--soft);color:var(--acc);font-weight:500;border-radius:15px}
 .sm .ic{color:var(--acc)}
-@media (hover:hover){.sm:hover{background:#dde6f4}}
+
 .sm.danger{background:#fbeeec}
 .more{border-radius:14px}
 /* 進步頁 */
@@ -360,7 +322,7 @@ body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
 .tile .ti{width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center}
 .tile b{display:block;font-size:17px;font-weight:700}
 .tile small{font-size:13px;color:var(--mut)}
-@media (min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}}
+
 /* 彈出面板 */
 #modal{background:rgba(10,20,74,.28)}
 /* 面板的動畫：打開時從下面滑上來（iPhone 的曲線），關掉時滑下去；電腦版是淡入＋稍微放大 */
@@ -372,10 +334,10 @@ body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
 #modal.in .sheet{animation:sheetUp .45s cubic-bezier(.32,.72,0,1)}
 #modal.out{pointer-events:none}  /* 關掉時暗色也不淡出，面板滑下去後一次消失（不然狀態列和下面顏色會短暫不一樣） */
 #modal.out .sheet{animation:sheetDown .24s cubic-bezier(.4,0,1,1) forwards}
-@media (min-width:700px){#modal.in .sheet{animation:popIn .28s cubic-bezier(.32,.72,0,1)}#modal.out .sheet{animation:popOut .2s ease-in forwards}}
+
 @media (prefers-reduced-motion:reduce){#modal.in .sheet,#modal.out .sheet{animation:none}}
 
-.sheet{background:var(--bg);border-radius:22px 22px 0 0}
+.sheet{background:var(--bg);border-radius:22px 22px 0 0;max-width:480px;margin:0 auto}
 .sheet h2{margin:16px 0 10px;flex-wrap:wrap;row-gap:2px}
 .sheet h2 small{flex-basis:100%;margin:2px 0 0;font-size:13px}
 .plist{background:var(--surface);border-radius:14px;overflow:hidden}
@@ -389,19 +351,15 @@ body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
 .sheet .sm.danger{background:#fbeeec}
 .field input,.field textarea,.field select,input[type=date],.note{border-color:var(--line);border-radius:12px}
 .fcell{border-radius:14px}
-/* 手機：底部固定的「複製文字給教練」（浮在分頁列上面） */
-@media (max-width:959px){
-  body[data-tab=today] .mbar{left:16px;right:16px;bottom:calc(var(--navb) + var(--navh) + 10px);padding:0;border:0;background:none;gap:10px}
-  .mbar .primary{height:52px;border-radius:26px;padding:0 16px;font-size:16px;box-shadow:0 6px 16px rgba(20,70,159,.22)}
-  .mbar .primary.alt{flex:0 0 auto;padding:0 18px;background:var(--surface);color:var(--acc);box-shadow:0 2px 10px rgba(14,22,48,.10)}
-  body[data-tab=today] main{padding-bottom:calc(var(--navb) + var(--navh) + 96px)}
-}
-@media (max-width:600px){
-  .ph h1{font-size:30px}
-  .card{padding:12px 14px 14px}
-  .chip{min-height:0;padding:6px 12px;font-size:14px}
-  .litem,.pitem{min-height:52px}
-}
+/* 浮在分頁列上面的「複製文字給教練」「存檔」 */
+body[data-tab=today] .mbar{left:max(16px,calc(50vw - 224px));right:max(16px,calc(50vw - 224px));bottom:calc(var(--navb) + var(--navh) + 10px);padding:0;border:0;background:none;gap:10px}
+.mbar .primary{height:52px;border-radius:26px;padding:0 16px;font-size:16px;box-shadow:0 6px 16px rgba(20,70,159,.22)}
+.mbar .primary.alt{flex:0 0 auto;padding:0 18px;background:var(--surface);color:var(--acc);box-shadow:0 2px 10px rgba(14,22,48,.10)}
+body[data-tab=today] main{padding-bottom:calc(var(--navb) + var(--navh) + 96px)}
+.ph h1{font-size:30px}
+.card{padding:12px 14px 14px}
+.chip{min-height:0;padding:6px 12px;font-size:14px}
+.litem,.pitem{min-height:52px}
 @media (hover:none){.bn:active b{opacity:.6}.delb:active{background:#f6dcd8}.tile:active,.cbtn:active,.dots:active,.mlist button:active{background:var(--hover)}.chip:active{opacity:.7}}
 </style>
 </head>
@@ -506,7 +464,7 @@ S.exercises.forEach(x => {
 S.draft.entries.forEach(e => { const x = S.exercises.find(x => x.id === e.exId); if (x && !e.fields) e.fields = { ...x.fields }; });
 // 存檔：連續操作時合併成一次寫入（避免每按一下就卡一下），離開頁面前一定會寫入
 let saveT = null, dataVer = 0;
-const flush = () => { clearTimeout(saveT); saveT = null; localStorage.setItem(KEY, JSON.stringify(S)); if (typeof fsWrite === 'function') fsWrite(); };
+const flush = () => { clearTimeout(saveT); saveT = null; localStorage.setItem(KEY, JSON.stringify(S)); };
 const save = () => { dataVer++; S.updatedAt = Date.now(); clearTimeout(saveT); saveT = setTimeout(flush, 400); };
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveT) flush(); });
@@ -636,7 +594,7 @@ function render() {
   document.querySelectorAll('#app .tg[data-tg]').forEach(t => { const on = t.querySelector('button.on'); if (on) prevTg[t.dataset.tg] = [on.offsetLeft, on.offsetWidth]; });
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   document.body.dataset.tab = tab;
-  $('#app').innerHTML = pageHead() + fsBanner() + ({ today: vToday, hist: vHist, prog: vProg, lib: vLib })[tab]();
+  $('#app').innerHTML = pageHead() + ({ today: vToday, hist: vHist, prog: vProg, lib: vLib })[tab]();
   if (tab === 'prog') drawChart();
   slideTg(prevTg); slideNav();
 }
@@ -698,11 +656,10 @@ function entryCard(e, prev, next) {
   </div>`;
 }
 function pageHead() {
-  const sync = fsReady ? `<span class="ok">${ic('check')}已同步 ${fsLast ? hhmm(fsLast) : ''}</span>` : '';
   if (tab === 'today') {
     const d = S.draft, [y, m, dd] = d.date.split('-').map(Number);
     // 標題直接是日期（使用者覺得「今天的訓練」多餘），點日期可以改
-    return `<div class="ph"><div>${sync ? `<div class="eyebrow">${sync}</div>` : ''}<label class="dateh" title="改日期"><h1>${m}月${dd}日 星期${WEEK[new Date(y, m - 1, dd).getDay()]}</h1>${ic('chevD')}<input type="date" id="draftDate" value="${d.date}"></label></div>
+    return `<div class="ph"><div><label class="dateh" title="改日期"><h1>${m}月${dd}日 星期${WEEK[new Date(y, m - 1, dd).getDay()]}</h1>${ic('chevD')}<input type="date" id="draftDate" value="${d.date}"></label></div>
       <div class="rb"><button class="cbtn" data-act="todayMenu" title="更多">${ic('more')}</button></div></div>`;
   }
   if (tab === 'lib' && libCat) {
@@ -710,21 +667,20 @@ function pageHead() {
     return `<div class="ph"><div><button class="back" data-act="libBack">${ic('chevL')}動作庫</button><h1>${esc(libCat)}</h1></div><div class="rb"><button class="cbtn" data-act="newEx" data-cat="${esc(libCat)}" title="新增${esc(libCat)}動作">${ic('plus')}</button></div></div>`;
   }
   const right = tab === 'lib' ? `<button class="cbtn" data-act="newEx" data-cat="" title="新增動作">${ic('plus')}</button>` : '';
-  return `<div class="ph"><div><div class="eyebrow">${hdrMeta().map(esc).join('　')}${sync}</div><h1>${TITLES[tab]}</h1></div><div class="rb">${right}</div></div>`;
+  return `<div class="ph"><div><div class="eyebrow">${hdrMeta().map(esc).join('　')}</div><h1>${TITLES[tab]}</h1></div><div class="rb">${right}</div></div>`;
 }
 function renderHdr() { const ph = $('#app .ph'); if (ph) ph.outerHTML = pageHead(); }
 
 function vToday() {
   const d = S.draft, n = d.entries.length;
   const sets = d.entries.reduce((a, e) => a + e.segs.reduce((b, g) => b + (fieldsOf(e).s && g.s ? g.s : 1), 0), 0);
-  let h = `<div class="today-grid"><div class="today-main"><div class="sum">${n ? `<span><b>${n}</b>個動作</span><span><b>${sets}</b>組</span>` : '<span>點「加入」選今天要練的動作</span>'}<div class="tg" data-tg="who">${[['自己', '自己練'], ['教練', '教練課']].map(([v, t]) => `<button class="${d.who === v ? 'on' : ''}" data-act="setWho" data-who="${v}">${t}</button>`).join('')}</div></div>`;
+  let h = `<div class="sum">${n ? `<span><b>${n}</b>個動作</span><span><b>${sets}</b>組</span>` : '<span>點「加入」選今天要練的動作</span>'}<div class="tg" data-tg="who">${[['自己', '自己練'], ['教練', '教練課']].map(([v, t]) => `<button class="${d.who === v ? 'on' : ''}" data-act="setWho" data-who="${v}">${t}</button>`).join('')}</div></div>`;
   for (const c of allCats(d.entries)) {
     const list = d.entries.filter(e => e.cat === c);
     h += `<section><div class="sech"><h2>${esc(c)}${list.length ? `<small>${list.length}</small>` : ''}</h2><button class="addc" data-act="pick" data-cat="${esc(c)}">${ic('plus')}加入</button></div>${list.map((e, i) => entryCard(e, list[i - 1], list[i + 1])).join('')}</section>`;
   }
-  // 電腦版：文字預覽在右邊（固定不動）；手機版：在最下面，按「⋯ → 文字預覽」會捲過來
-  h += `</div><div class="today-side"><section><div class="sech"><h2>文字預覽<small>傳給教練的內容</small></h2></div><pre class="preview">${esc(dayText(d.date, d.entries))}</pre>
-    <div class="actions"><button class="primary" data-act="copyDraft">${ic('copy')}複製文字給教練</button><button class="primary alt" data-act="saveDraft">${ic('save')}存到 ${shortDate(d.date)} 的紀錄</button></div></section></div></div>
+  // 最下面是文字預覽（按「⋯ → 文字預覽」會捲過來）
+  h += `<section class="today-side"><div class="sech"><h2>文字預覽<small>傳給教練的內容</small></h2></div><pre class="preview">${esc(dayText(d.date, d.entries))}</pre></section>
     <div class="mbar"><button class="primary" data-act="copyDraft">${ic('copy')}複製文字給教練</button><button class="primary alt" data-act="saveDraft" title="存到 ${shortDate(d.date)} 的紀錄">${ic('save')}存檔</button></div>`;
   return h;
 }
@@ -852,11 +808,11 @@ function libHome() {
   const cats = [...S.categories]; S.exercises.forEach(x => { if (!cats.includes(x.cat)) cats.push(x.cat); });
   const go = ic('chevR', 'go');
   return `<div class="sech"><h2>分類</h2><button class="addc" data-act="editCats">編輯</button></div><div class="tiles">${cats.map(c => `<button class="tile" data-act="openCat" data-cat="${esc(c)}"><span class="ti">${ic(CAT_IC[c] || 'list')}</span><span><b>${esc(c)}</b><small>${S.exercises.filter(x => x.cat === c).length} 個動作</small></span></button>`).join('')}</div>
-    <div class="sech"><h2>設定</h2></div><div class="gcard">${fsSettings()}
+    <div class="sech"><h2>設定</h2></div><div class="gcard">
     <button class="litem" data-act="export"><span>匯出備份</span><small>下載一個備份檔</small>${go}</button>
     <button class="litem" data-act="importMerge"><span>合併匯入</span><small>加入過去紀錄，不會刪掉現有資料</small>${go}</button>
     <button class="litem" data-act="import"><span>匯入備份（取代全部）</span><small>換電腦或手機時用</small>${go}</button></div>
-    <p class="note-txt">${FS_OK ? '紀錄存在這個瀏覽器裡；連接資料檔後，每次存檔也會同步寫進電腦裡的檔案。' : '紀錄只存在這支手機的 App 裡。請定期按「匯出備份」，存到「檔案」或 iCloud 雲碟，換手機或 App 被刪掉時才救得回來。'}</p>`;
+    <p class="note-txt">紀錄只存在這支手機的 App 裡。請定期按「匯出備份」，存到「檔案」或 iCloud 雲碟，換手機或 App 被刪掉時才救得回來。</p>`;
 }
 
 // ---------- 彈出視窗 ----------
@@ -1013,10 +969,6 @@ $('#app').addEventListener('click', ev => {
     case 'export': exportData(); return;
     case 'moreHist': histLimit += 60; render(); return;
     case 'toggleLog': { const id = lcard.dataset.lid; openLogs.has(id) ? openLogs.delete(id) : openLogs.add(id); render(); return; }
-    case 'fsConnect': fsConnect(); return;
-    case 'fsCreate': fsCreate(); return;
-    case 'fsOpen': fsOpen(); return;
-    case 'fsDisconnect': if (confirm('中斷和資料檔的連接？（檔案本身不會刪除）')) fsDisconnect(); return;
     case 'import': importMode = 'replace'; $('#importFile').click(); return;
     case 'importMerge': importMode = 'merge'; $('#importFile').click(); return;
     default: return;
@@ -1069,14 +1021,6 @@ function sdEnd() {
   m.addEventListener('touchmove', ev => { if (sd) sdMove(ev.touches[0].clientY, ev); }, { passive: false });
   m.addEventListener('touchend', sdEnd);
   m.addEventListener('touchcancel', sdEnd);
-  // 電腦：用滑鼠按住上面的橫槓往下拖
-  m.addEventListener('pointerdown', ev => {
-    if (ev.pointerType !== 'mouse') return;
-    const sh = ev.target.closest('.sheet'); if (!sh || ev.clientY - sh.getBoundingClientRect().top > 32) return;
-    sdStart(ev.clientY, true);
-  });
-  document.addEventListener('pointermove', ev => { if (sd && ev.pointerType === 'mouse') sdMove(ev.clientY, ev); });
-  document.addEventListener('pointerup', ev => { if (sd && ev.pointerType === 'mouse') sdEnd(); });
 }
 
 // ---------- 拖曳排序（今天頁，同一個分類裡上下拖） ----------
@@ -1167,8 +1111,6 @@ $('#app').addEventListener('input', ev => {
   libQ = ev.target.value;
   $('#libRes').innerHTML = libQ.trim() ? libResults() : libHome();
 });
-// 電腦：點上面的日期也打開日曆（手機直接點到透明的日期欄）
-$('#app').addEventListener('click', ev => { const l = ev.target.closest('.dateh'), d = l && l.querySelector('input[type=date]'); if (d && d.showPicker && ev.target !== d) try { d.showPicker(); } catch (e) {} });
 $('#app').addEventListener('change', ev => {
   const t = ev.target;
   if (t.id === 'draftDate') { S.draft.date = t.value || todayStr(); }
@@ -1313,27 +1255,6 @@ $('#importFile').addEventListener('change', async ev => {
   } catch (e) { toast('這不是有效的備份檔'); }
 });
 
-// ---------- 資料檔：把紀錄同步寫進電腦裡的一個檔案 ----------
-// Chrome 規定網頁要經過你同意才能寫檔案，所以每次打開可能要按一次「連接」
-const FS_OK = 'showSaveFilePicker' in window && 'indexedDB' in window;
-const FS_TYPES = [{ description: '健身紀錄', accept: { 'application/json': ['.json'] } }];
-var fsHandle = null, fsReady = false, fsLast = null, fsChain = Promise.resolve();
-// 檔案的「位置」記在瀏覽器的 IndexedDB 裡，下次打開才知道是哪個檔案
-function idb(mode, fn) {
-  return new Promise((res, rej) => {
-    const o = indexedDB.open('liftlog-fs', 1);
-    o.onupgradeneeded = () => o.result.createObjectStore('kv');
-    o.onerror = () => rej(o.error);
-    o.onsuccess = () => {
-      const tx = o.result.transaction('kv', mode), r = fn(tx.objectStore('kv'));
-      tx.oncomplete = () => res(r.result); tx.onerror = () => rej(tx.error);
-    };
-  });
-}
-const idbGet = k => idb('readonly', st => st.get(k));
-const idbSet = (k, v) => idb('readwrite', st => st.put(v, k));
-const idbDel = k => idb('readwrite', st => st.delete(k));
-const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 // 紀錄／進步／動作庫頁首上面那行藍色小字（今天頁的頁首在 pageHead 裡另外畫）
 function hdrMeta() {
   const logs = idx().sorted, last = logs[logs.length - 1];
@@ -1341,74 +1262,7 @@ function hdrMeta() {
   if (tab === 'prog') return [`${idx().byEx.size} 個動作有紀錄`];
   return [`${S.exercises.length} 個動作`, `${S.categories.length} 個分類`];
 }
-function fsBanner() {
-  if (!FS_OK || fsReady) return '';
-  if (fsHandle) return `<div class="fbar"><span>資料檔「${esc(fsHandle.name)}」還沒連接，這次的紀錄先只存在 Chrome 裡</span><button class="sm" data-act="fsConnect">連接資料檔</button></div>`;
-  return `<div class="fbar"><span>還沒有設定資料檔，紀錄目前只存在 Chrome 裡</span><button class="sm" data-act="fsCreate">建立資料檔</button><button class="sm" data-act="fsOpen">開啟現有的</button></div>`;
-}
-function fsSettings() {
-  const go = ic('chevR', 'go');
-  if (!FS_OK) return '';  // 手機（iPhone Safari）沒有資料檔功能，設定裡就不顯示這一列
-  if (fsReady) return `<button class="litem" data-act="fsDisconnect"><span>資料檔：${esc(fsHandle.name)}</span><small>已連接・點這裡中斷</small>${go}</button>`;
-  if (fsHandle) return `<button class="litem" data-act="fsConnect"><span>資料檔：${esc(fsHandle.name)}</span><small>還沒連接・點這裡連接</small>${go}</button>`;
-  return `<button class="litem" data-act="fsCreate"><span>建立資料檔</span><small>把紀錄同步存成電腦裡的檔案</small>${go}</button>
-    <button class="litem" data-act="fsOpen"><span>開啟現有的資料檔</span><small>換電腦、重新設定時用</small>${go}</button>`;
-}
-function fsWrite() {
-  if (!fsReady) return fsChain;
-  const text = JSON.stringify(S);
-  fsChain = fsChain.then(async () => {
-    try {
-      const w = await fsHandle.createWritable(); await w.write(text); await w.close();
-      fsLast = new Date(); renderHdr();
-    } catch (e) { fsReady = false; render(); toast('寫入資料檔失敗，請重新連接'); }
-  });
-  return fsChain;
-}
-// 連上之後：資料檔比較新就問要不要用資料檔的內容，否則把 Chrome 裡的寫進去
-async function fsSync() {
-  const txt = await (await fsHandle.getFile()).text();
-  let d = null;
-  try { d = txt.trim() ? JSON.parse(txt) : null; } catch (e) { toast('資料檔的內容看不懂，先不使用'); return; }
-  if (d && (!Array.isArray(d.exercises) || !Array.isArray(d.logs))) { toast('這不是健身紀錄的資料檔'); return; }
-  if (d && (d.updatedAt || 0) > (S.updatedAt || 0) &&
-      confirm(`資料檔「${fsHandle.name}」比 Chrome 裡的紀錄新，要改用資料檔的內容嗎？`)) {
-    S = d; localStorage.setItem(KEY, JSON.stringify(S)); location.reload(); return;
-  }
-  fsReady = true; await fsWrite(); render(); toast('已連接資料檔');
-}
-async function fsConnect() {
-  try {
-    if (await fsHandle.requestPermission({ mode: 'readwrite' }) !== 'granted') return toast('沒有允許，這次先只存在 Chrome 裡');
-    await fsSync();
-  } catch (e) { toast('無法連接資料檔：' + e.message); }
-}
-async function fsCreate() {
-  try {
-    fsHandle = await showSaveFilePicker({ suggestedName: '健身紀錄.json', types: FS_TYPES });
-    await idbSet('handle', fsHandle);
-    fsReady = true; await fsWrite(); render(); toast('已建立資料檔');
-  } catch (e) { if (e.name !== 'AbortError') toast('無法建立資料檔：' + e.message); }
-}
-async function fsOpen() {
-  try {
-    [fsHandle] = await showOpenFilePicker({ types: FS_TYPES });
-    await idbSet('handle', fsHandle);
-    if (await fsHandle.requestPermission({ mode: 'readwrite' }) !== 'granted') { render(); return toast('沒有允許寫入'); }
-    await fsSync();
-  } catch (e) { if (e.name !== 'AbortError') toast('無法開啟資料檔：' + e.message); }
-}
-function fsDisconnect() { fsHandle = null; fsReady = false; idbDel('handle').catch(() => {}); render(); }
-// 打開 App 時：如果 Chrome 記得你之前選了「每次造訪都允許」，就自動連上
-async function fsInit() {
-  if (!FS_OK) return;
-  try { fsHandle = (await idbGet('handle')) || null; } catch (e) { fsHandle = null; }
-  try { if (fsHandle && await fsHandle.queryPermission({ mode: 'readwrite' }) === 'granted') await fsSync(); } catch (e) {}
-  render();
-}
-
 render();
-fsInit();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 // ---------- 自動換新版 ----------
 // 每次上傳新版都會改 version.json。網站打開、切回來、每 30 分鐘檢查一次；有新版就先存檔，再重新載入。
