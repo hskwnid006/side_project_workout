@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261201-183944">
+<meta name="app-version" content="20261203-095928">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -942,6 +942,7 @@ let closeT = null;
 function modal(html) {
   const m = $('#modal'), fresh = m.hidden || !!closeT;
   clearTimeout(closeT); closeT = null; m.classList.remove('out');
+  if (!fresh) m.classList.remove('in');  // 只是換內容（例如在清單裡打勾）：新的面板不能再套到滑上來的動畫
   m.innerHTML = `<div class="sheet">${html}</div>`; m.hidden = false;
   if (fresh) { m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); }
 }
