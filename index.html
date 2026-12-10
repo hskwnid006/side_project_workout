@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="20261203-175100">
+<meta name="app-version" content="20261210-182002">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,226 +13,149 @@
 <link rel="apple-touch-icon" href="app-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="app-icon-192.png">
 <link rel="manifest" href="manifest.json">
-<!-- 思源黑體（Noto Sans TC）：有網路時從 Google Fonts 載入；沒網路或電腦沒裝時，自動改用微軟正黑體 -->
+<!-- iPhone 用系統字（蘋方＋SF）；其他裝置沒有時，從 Google Fonts 載入思源黑體 -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <title>練習紀錄</title>
 <style>
-/* 設計原則（2026/12/01 改成 B 款「大數字卡片」，參考 iOS 健身 App）
-   1. 深海藍配色：帶藍的淺灰底 #f3f5f9、白色圓角卡片、深藍黑字，只有一個強調色深海藍 #14469F
-   2. 照 iOS 的習慣：左上大標題（上面一行小字）、浮起來的膠囊分頁列、從下面拉上來的面板、膠囊切換鈕
-   3. 今天頁一個動作一張卡片，數字放大；點一下數字才出現 ＋／−，平常畫面保持乾淨
-   4. 不常用的功能（備註、超級組、編輯、移除、清空、預覽）收進「⋯」選單
-   5. 圖示是同一套線條圖示（.ic），不用 emoji；不用彩色插圖、不用花俏的漸層
-   6. 字型用系統字（iPhone 是蘋方＋SF），電腦沒有時用思源黑體 */
-:root{--bg:#f3f5f9;--surface:#ffffff;--line:#e3e8f0;--fg:#0e1630;--mut:#6b7487;--acc:#14469f;--acc-d:#0a144a;--mut2:#9aa3b5;--soft:#e9eff8;--hover:#eef2f8;--danger:#a44a3a;
+/* 設計：B 款「大數字卡片」，對齊 iOS（只做手機版）
+   - 深海藍配色：帶藍的淺灰底、白色圓角卡片、深藍黑字，只有一個強調色
+   - 左上大標題、浮起來的膠囊分頁列、從下面拉上來的面板、會滑動的膠囊切換鈕
+   - 圖示是同一套線條圖示（.ic），不用 emoji、不用花俏的漸層 */
+:root{
+  --bg:#f3f5f9;--surface:#fff;--fill:#f5f7fb;--line:#e3e8f0;--soft:#e9eff8;--hover:#eef2f8;
+  --fg:#0e1630;--mut:#6b7487;--mut2:#9aa3b5;--acc:#14469f;--acc-d:#0a144a;
+  --danger:#a44a3a;--danger-bg:#fbeeec;--green:#1b7a43;--green-bg:#e6f4ea;
+  --edge:0 0 0 .5px rgba(14,22,48,.05);  /* 白色卡片外圍那條很淡的邊 */
+  --ios:cubic-bezier(.32,.72,0,1);       /* iPhone 的滑動曲線 */
   --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Source Han Sans TC","思源黑體","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
-color-scheme:light}
+  color-scheme:light}
+
+/* ---------- 基本 ---------- */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%;touch-action:manipulation} /* 不要因為點兩下而放大畫面 */
-button{-webkit-touch-callout:none}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}  /* 不要因為點兩下而放大畫面 */
 html,body{margin:0;background:var(--bg);min-height:100vh;min-height:100dvh}
-body{max-width:480px;margin:0 auto}  /* 只做手機版：電腦打開時顯示在中間一條手機寬的欄位（手機比 480 窄，不受影響） */
-
-body{--gut:16px;color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.45;-webkit-user-select:none;user-select:none}
-button{font:inherit;color:inherit;cursor:pointer}
+/* 電腦打開時顯示在中間一條手機寬的欄位（手機比 480 窄，不受影響） */
+body{max-width:480px;margin:0 auto;color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.45;letter-spacing:.01em;-webkit-user-select:none;user-select:none;
+  --navb:calc(env(safe-area-inset-bottom) * .5 + 8px);--navh:62px;--side:max(16px,calc(50vw - 224px))}
+button{font:inherit;color:inherit;-webkit-touch-callout:none}
+main{padding:0 16px calc(var(--navb) + var(--navh) + 40px)}
+body[data-tab=today] main{padding-bottom:calc(var(--navb) + var(--navh) + 96px)}
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-3.5px}
-
-/* 底部分頁列（浮起來的膠囊外觀在下面的 B 款區塊） */
-nav{position:fixed;z-index:5;display:flex;border-top:1px solid var(--line)} /* 每一頁的分頁按鈕都排在同樣的寬度裡 */
-nav button{flex:1;background:none;border:0;display:flex;align-items:center;justify-content:center}
-/* 分頁按鈕：圖示在上、文字在下 */
-nav button .pill{display:flex;flex-direction:column;align-items:center}
-
-.row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+.row{display:flex;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.mt{margin-top:10px}
+.sp{height:14px}
 .muted{color:var(--mut);font-size:13px}
+.empty{margin-top:20px}
 
-.hcard{border-bottom:1px solid var(--line)}
-
-.name{word-break:break-all}
-
-/* 拖曳把手：按住它上下拖就能排順序 */
-.grip{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;color:#9aa0a6;cursor:grab;touch-action:none;border-radius:6px}
-.grip .ic{width:16px;height:16px}
-/* 拖曳：卡片「拿起來」跟著手指走，原本的位置留一個淡灰色的空格 */
-.card{-webkit-touch-callout:none}
-.card.lifted{position:fixed;z-index:30;margin:0;padding:10px 12px;background:var(--surface);border-radius:12px;box-shadow:0 10px 28px rgba(14,22,48,.20),0 2px 6px rgba(14,22,48,.12);transform:scale(1.03);transition:transform .15s,box-shadow .15s;pointer-events:none}
-.card.lifted .grip{color:var(--acc)}
-.card.landing{transition:top .18s ease,transform .18s ease,box-shadow .18s ease;transform:scale(1);box-shadow:none}
-.slot{border-radius:12px;background:var(--soft);margin:2px 0}
-.card.slide{transition:transform .18s ease}
-body.dragmode,body.dragmode *{cursor:grabbing!important}
-
-.ib{background:none;border:0;border-radius:8px;color:var(--mut);line-height:0;transition:background .15s,color .15s}
-
-.ib.pin{opacity:.4}.ib.pin.on{opacity:1;color:var(--acc)}
-
-.note{width:100%;margin-top:6px}
-
-/* 「新增…動作」：一列文字加圖示（加入動作清單的最下面） */
-.add{display:flex;align-items:center;gap:8px;width:calc(100% + 16px);margin:0 -8px;border:0;border-radius:8px;background:none;color:var(--fg);text-align:left;transition:background .15s}
-.add .ic{color:var(--mut)}
-
-/* 文字預覽：要傳給教練的內容 */
-.preview{white-space:pre-wrap;background:var(--surface);font-family:inherit;font-size:14px;line-height:1.75;-webkit-user-select:text;user-select:text}
-
-/* 主按鈕：深海藍、每頁只有一個；次要按鈕（.alt）：淡藍底 */
-.primary{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-size:15px;font-weight:600;transition:background .15s,transform .08s}
-.primary:active{transform:translateY(1px)}
-
-.sm{display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s}
-.sm .ic{width:15px;height:15px}
-.sm.danger,.sm.danger .ic{color:var(--danger)}
-.more{width:100%;margin:14px 0;padding:11px}
-
-input[type=date],select,.field input,.field textarea,.note{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;font-family:inherit;outline:none;-webkit-user-select:text;user-select:text;transition:border-color .15s}
-input[type=date]:focus,select:focus,.field input:focus,.field textarea:focus,.note:focus{border-color:var(--fg)}
-.field input,.field textarea,.field select{width:100%}
-
-.note{font-size:16px;padding:8px 10px}
-
-/* 清單（動作庫、加入動作、設定）：一列一列，細線分隔 */
-.litem,.pitem{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);line-height:1.3;transition:background .15s}
-.litem>span,.pitem>span{flex:1;min-width:0}
-.litem small,.pitem small{color:var(--mut);font-size:13px;text-align:right;flex-shrink:0;max-width:50%}
-.litem .go{width:16px;height:16px;color:#bdc1c6}
-.litem .pinned{width:15px;height:15px;color:var(--acc);margin-right:6px;vertical-align:-2.5px}
-.prow{display:flex;align-items:center;gap:2px}
-.prow .pitem{border-bottom:0}
-.sheet:has(.plist){max-height:94vh;max-height:94dvh}
-.pitem.on>span{font-weight:600}
-.pitem b{color:var(--acc);margin-right:6px}
-.note-txt{margin:14px 2px 0;font-size:13px;line-height:1.6;color:var(--mut)}
-.pin-h{color:var(--mut);padding-bottom:4px}
-
-#modal{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end}
-#modal[hidden]{display:none}
-.sheet{width:100%;max-height:88vh;max-height:88dvh;overscroll-behavior:contain;overflow:auto}
-
-.sheet .prow:first-of-type,.sheet h2+div>.prow:first-child{border-top:0}
-.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.field>span{font-size:13px;color:var(--mut)}
-.check{display:flex;gap:8px;align-items:center;margin-bottom:12px}
-.check input{width:18px;height:18px;accent-color:var(--acc)}
-
-/* 編輯動作的欄位格：只顯示要記錄的欄位，右上角 × 拿掉；其他欄位在下面用「加欄位」加回來 */
-.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.fcell{border:1px solid var(--line);background:var(--surface);padding:5px 6px 4px 10px}
-.fcell[hidden]{display:none}
-.fhead{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mut)}
-.frm{border:0;background:none;color:#9aa0a6;padding:2px;line-height:0;border-radius:6px}
-.frm .ic{width:14px;height:14px}
-.field .fcell input[inputmode]{width:100%;border:0;background:none;padding:2px 0;font-size:16px;font-weight:600;border-radius:0}
-.field .fcell input[inputmode]:focus{box-shadow:none}
-.fadd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--mut)}
-.fadd .chip[hidden]{display:none}
-.frow{display:flex;align-items:baseline;gap:4px}
-.funit{flex-shrink:0;font-size:13px;color:var(--mut)}  /* 單位一直顯示在數字右邊 */
-#toast{position:fixed;left:50%;transform:translateX(-50%);color:#fff;padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;white-space:nowrap}
-#toast.show{opacity:1}
-
-canvas{display:block;width:100%;margin-bottom:4px}
-.hrow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
-.hrow span:first-child{color:var(--mut);flex-shrink:0;font-variant-numeric:tabular-nums}
-.pr{font-weight:600}
-.tag{font-size:10px;letter-spacing:.1em;padding:0 5px;margin-left:8px;vertical-align:1px}
-
-/* 紀錄頁：一天一列，點一下展開 */
-.hcard .hhead{cursor:pointer}
-
-.hcard .preview{margin:0 0 12px}
-.hd{display:inline-flex;align-items:center;gap:8px;min-width:0}
-.hd b{font-weight:600;font-variant-numeric:tabular-nums}
-.chev{width:16px;height:16px;color:var(--mut)}
-
-/* 「複製文字給教練」那一排（.mbar）：只在今天頁顯示，固定在分頁列上方 */
-.mbar{display:none}
-body[data-tab=today] .mbar{display:flex;position:fixed;z-index:6;border-top:1px solid var(--line)}
-
-.grip{width:34px;height:40px}
-
-.ib{min-width:42px;min-height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
-
-.add{padding:12px 8px;font-size:16px}
-.litem,.pitem{padding:10px 2px;font-size:16px}
-.pin-h{margin-top:14px}
-
-.sm{min-height:38px;padding:8px 12px;font-size:14px}
-
-canvas{height:200px}
-/* 彈出視窗：從下面滑上來，上面有一條可以看出是「拉起來的面板」 */
-.sheet{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
-.sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:#cdd3dd;margin:8px auto 2px;cursor:grab}
-.sheet .primary{padding:14px}
-/* 觸控裝置：按下去時有回饋 */
-@media (hover:none){
-.chip:active,.ib:active,.add:active,.litem:active,.pitem:active,.sm:active,.hcard .hhead:active{background:var(--hover)}
-.primary:active{opacity:.85}
-}
-
-/* ===================== B 款：大數字卡片 ===================== */
-body{--navb:calc(env(safe-area-inset-bottom) * .5 + 8px);--navh:62px;letter-spacing:.01em}
-main{padding:0 var(--gut) calc(var(--navb) + var(--navh) + 40px)}
-.big b,.pr b,.mini b{font-variant-numeric:tabular-nums}
-/* 頁首：上面一行藍色小字，下面大標題，右邊圓形按鈕 */
+/* ---------- 頁首：上面一行藍色小字，下面大標題，右邊圓形按鈕 ---------- */
 .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 0 0}
-.ph h1{margin:2px 0 0;font-weight:700;line-height:1.2;letter-spacing:.02em}
-.eyebrow{position:relative;display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:var(--acc);letter-spacing:.06em;min-height:18px}
-.eyebrow .ic{width:14px;height:14px}
-.dateh{position:relative;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
-.dateh h1,.ph .dateh h1{font-size:24px}  /* 今天頁的日期標題小一點（使用者覺得太大） */
+.ph h1{margin:2px 0 0;font-size:30px;font-weight:700;line-height:1.2;letter-spacing:.02em}
+.eyebrow{display:inline-flex;align-items:center;font-size:13px;font-weight:700;color:var(--acc);letter-spacing:.06em;min-height:18px}
+/* 今天頁的標題是日期（點了可以改），比其他頁的標題小一點 */
+.dateh{position:relative;display:inline-flex;align-items:center;gap:4px}
+.dateh h1{font-size:24px}
 .dateh .ic{width:18px;height:18px;color:var(--mut);margin-top:4px}
-.dateh input[type=date]{position:absolute;inset:-8px -6px;opacity:0;width:auto;min-height:0;padding:0;border:0;font-size:16px}
+.dateh input{position:absolute;inset:-8px -6px;width:auto;min-height:0;padding:0;border:0;opacity:0;font-family:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 .rb{display:flex;gap:8px;padding-bottom:4px;flex-shrink:0}
 .cbtn{width:38px;height:38px;border-radius:19px;background:var(--surface);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;border:0;box-shadow:0 0 0 .5px rgba(14,22,48,.08)}
 .cbtn .ic{width:20px;height:20px}
 .back{display:inline-flex;align-items:center;gap:2px;margin-left:-6px;background:none;border:0;color:var(--acc);font-size:16px;padding:4px 6px 4px 0}
 .back .ic{width:20px;height:20px}
-/* 今天頁：動作數、組數＋自己練／教練課 */
-.sum{display:flex;align-items:center;gap:14px;margin-top:14px;font-size:14px;color:var(--mut);min-height:32px}
-.sum b{color:var(--fg);font-size:15px;font-weight:700;margin-right:2px}
-.tg{display:inline-flex;background:#e3e8f0;border-radius:16px;padding:2px;flex-shrink:0}
-.sum .tg{margin-left:auto}
-.tg button{height:28px;padding:0 13px;border:0;border-radius:14px;background:none;font-size:13px;font-weight:500;color:var(--mut)}
-.tg{position:relative}
-.tg button{position:relative;z-index:1;transition:color .25s}
-.tg button.on{color:var(--fg);font-weight:700}
-.tgi{position:absolute;top:2px;left:0;bottom:2px;border-radius:14px;background:var(--surface);box-shadow:0 1px 3px rgba(14,22,48,.14);transition:transform .38s cubic-bezier(.32,.72,0,1),width .38s cubic-bezier(.32,.72,0,1)}
-/* 小標題：大一點的粗字，右邊藍色文字按鈕 */
-h2{display:flex;align-items:baseline;background:none;padding:0;border-radius:0;font-size:20px;font-weight:700;letter-spacing:.02em;color:var(--fg);margin:0}
-h2 small{font-size:14px;font-weight:500;color:var(--mut2,#9aa3b5);margin-left:6px;letter-spacing:0}
+
+/* 小標題：粗字，右邊藍色文字按鈕 */
+h2{display:flex;align-items:baseline;margin:0;font-size:20px;font-weight:700;letter-spacing:.02em}
+h2 small{font-size:14px;font-weight:500;color:var(--mut2);margin-left:6px;letter-spacing:0}
 .sech{display:flex;justify-content:space-between;align-items:center;padding:24px 4px 10px}
 .addc{display:inline-flex;align-items:center;gap:2px;background:none;border:0;color:var(--acc);font-size:15px;font-weight:500;padding:6px 0 6px 10px}
 .addc .ic{width:16px;height:16px}
 
-/* 動作卡片 */
-.card{background:var(--surface);border-radius:18px;margin-bottom:10px;box-shadow:0 0 0 .5px rgba(14,22,48,.05)}
-.card.ss{border-left:0;padding-left:14px;box-shadow:inset 3px 0 0 var(--acc),0 0 0 .5px rgba(14,22,48,.05)}
+/* ---------- 按鈕 ---------- */
+/* 主按鈕：深海藍、每頁只有一個；次要按鈕（.alt）：淡藍底 */
+.primary{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border:1px solid var(--acc);border-radius:14px;background:var(--acc);color:#fff;font-size:15px;font-weight:600;letter-spacing:.04em;transition:background .15s,transform .08s}
+.primary:active{transform:translateY(1px)}
+.primary.alt{background:var(--soft);border-color:transparent;color:var(--acc);font-weight:700}
+/* 小按鈕：淡藍底膠囊 */
+.sm{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 12px;border:0;border-radius:15px;background:var(--soft);color:var(--acc);font-size:14px;font-weight:500;transition:background .15s,border-color .15s}
+.sm .ic{width:15px;height:15px;color:var(--acc)}
+.sm.danger{background:var(--danger-bg)}
+.sm.danger,.sm.danger .ic{color:var(--danger)}
+.more{width:100%;margin:14px 0;border-radius:14px}
+/* 圖示按鈕（加入動作清單的置頂、編輯） */
+.ib{min-width:42px;min-height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;border-radius:8px;color:var(--mut);line-height:0;transition:background .15s,color .15s}
+.ib.pin{opacity:.4}
+.ib.pin.on{opacity:1;color:var(--acc)}
+.chip{padding:6px 12px;border:0;border-radius:15px;background:var(--soft);color:var(--acc);font-size:14px;font-weight:500;line-height:1.4}
+.chip.on{background:var(--acc);color:#fff}
+.chip.ok{margin-left:auto;background:var(--acc);color:#fff}
+
+/* ---------- 底部：膠囊分頁列、浮在上面的「複製文字給教練」「存檔」 ---------- */
+nav{position:fixed;z-index:5;left:var(--side);right:var(--side);bottom:var(--navb);height:var(--navh);display:flex;padding:5px;border-radius:31px;background:var(--surface);box-shadow:0 4px 18px rgba(14,22,48,.10),0 0 0 .5px rgba(14,22,48,.05)}
+nav button{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;height:100%;padding:0;background:none;border:0;border-radius:26px;font-size:10px;letter-spacing:.02em;color:var(--mut);transition:color .25s}
+nav button.on{color:var(--acc);font-weight:700}
+nav button .pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:100%;min-width:0;border-radius:26px}
+nav button .ic{width:23px;height:23px}
+/* 滑動的膠囊（分頁列、自己練／教練課、時間範圍）：用 transform 滑到選中的按鈕底下 */
+.navi,.tgi{position:absolute;transition:transform .38s var(--ios),width .38s var(--ios)}
+.navi{top:5px;bottom:5px;left:0;border-radius:26px;background:var(--soft)}
+.tgi{top:2px;bottom:2px;left:0;border-radius:14px;background:var(--surface);box-shadow:0 1px 3px rgba(14,22,48,.14)}
+.mbar{position:fixed;z-index:6;left:var(--side);right:var(--side);bottom:calc(var(--navb) + var(--navh) + 10px);display:flex;gap:10px}
+.mbar .primary{height:52px;border-radius:26px;padding:0 16px;font-size:16px;box-shadow:0 6px 16px rgba(20,70,159,.22)}
+.mbar .primary.alt{flex:0 0 auto;padding:0 18px;background:var(--surface);color:var(--acc);box-shadow:0 2px 10px rgba(14,22,48,.10)}
+/* 今天頁底部：內容在按鈕後面淡出 */
+body[data-tab=today]:after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--navb) + var(--navh) + 90px);background:linear-gradient(rgba(243,245,249,0),var(--bg) 50%);pointer-events:none;z-index:4}
+#toast{position:fixed;z-index:30;left:50%;bottom:calc(var(--navb) + var(--navh) + 16px);transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:var(--acc-d);color:#fff;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
+
+/* ---------- 今天頁 ---------- */
+/* 動作數、組數＋自己練／教練課 */
+.sum{display:flex;align-items:center;gap:14px;margin-top:14px;font-size:14px;color:var(--mut);min-height:32px}
+.sum b{color:var(--fg);font-size:15px;font-weight:700;margin-right:2px}
+.sum .tg{margin-left:auto}
+.tg{position:relative;display:inline-flex;flex-shrink:0;padding:2px;border-radius:16px;background:var(--line)}
+.tg button{position:relative;z-index:1;height:28px;padding:0 13px;border:0;border-radius:14px;background:none;font-size:13px;font-weight:500;color:var(--mut);transition:color .25s}
+.tg button.on{color:var(--fg);font-weight:700}
+/* 動作卡片：名稱＋大數字；拖曳時「拿起來」跟著手指走，原本的位置留一個淡藍色的空格 */
+.card{padding:12px 14px 14px;margin-bottom:10px;border-radius:18px;background:var(--surface);box-shadow:var(--edge);-webkit-touch-callout:none}
+.card.lifted{position:fixed;z-index:30;margin:0;padding:10px 12px;background:var(--surface);border-radius:12px;box-shadow:0 10px 28px rgba(14,22,48,.20),0 2px 6px rgba(14,22,48,.12);transform:scale(1.03);transition:transform .15s,box-shadow .15s;pointer-events:none}
+.card.lifted .grip{color:var(--acc)}
+.card.landing{transition:top .18s ease,transform .18s ease,box-shadow .18s ease;transform:scale(1);box-shadow:none}
+.card.slide{transition:transform .18s ease}
+.card.ss{box-shadow:inset 3px 0 0 var(--acc),var(--edge)}  /* 超級組：左邊一條藍線 */
 .card.ss.ssn{margin-bottom:4px}
 .card.ed{box-shadow:0 0 0 1.5px var(--acc)}
+.slot{border-radius:12px;background:var(--soft);margin:2px 0}
 .ct{display:flex;align-items:flex-start;gap:4px}
-.ct .grip{width:22px;height:24px;margin:0 2px 0 -6px;color:#c3c9d4}
 .ctt{flex:1;min-width:0}
-.name{font-size:17px;font-weight:700;line-height:1.35}
-
+.grip{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:22px;height:24px;margin:0 2px 0 -6px;border-radius:6px;color:#c3c9d4;touch-action:none}  /* 按住它上下拖就能排順序 */
+.grip .ic{width:16px;height:16px}
+.name{font-size:17px;font-weight:700;line-height:1.35;word-break:break-all}
 .sstag{font-size:11px;font-weight:700;color:var(--acc);letter-spacing:.08em;margin-right:6px;vertical-align:2px}
-.dots{width:32px;height:32px;border-radius:16px;background:#f1f3f7;color:var(--mut);border:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin:-2px 8px 0 0}
+/* 卡片右上角：⋯ 選單、紅色垃圾桶（直接移除） */
+.dots,.delb{width:32px;height:32px;border-radius:16px;border:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.dots{margin:-2px 8px 0 0;background:#f1f3f7;color:var(--mut)}
 .dots .ic{width:18px;height:18px}
-.delb{width:32px;height:32px;border-radius:16px;background:#fbeeec;color:var(--danger);border:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin:-2px -4px 0 0}
+.delb{margin:-2px -4px 0 0;background:var(--danger-bg);color:var(--danger)}
 .delb .ic{width:17px;height:17px}
+/* 大數字：每一格的數字置中；還沒填的欄位顯示「＋組數」（不用「–」，看起來像「一組」） */
 .big{display:flex;align-items:flex-end;margin-top:10px}
 .big+.big{margin-top:6px}
 .segl{flex:0 0 auto;align-self:center;font-size:12px;font-weight:700;color:var(--acc);background:var(--soft);border-radius:8px;padding:2px 7px;margin-right:10px}
-.bn{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:3px;background:none;border:0;border-left:1px solid #edf0f5;padding:4px 4px 2px;text-align:center;border-radius:0}  /* 數字在每一格的正中間 */
+.bn{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:3px;padding:4px 4px 2px;background:none;border:0;border-left:1px solid #edf0f5;border-radius:0;text-align:center}
 .bn:first-of-type{border-left:0}
-.bn b{font-size:30px;font-weight:700;line-height:1.05;letter-spacing:-.01em;color:var(--fg)}
+.bn b{font-size:30px;font-weight:700;line-height:1.05;letter-spacing:-.01em;color:var(--fg);font-variant-numeric:tabular-nums}
 .big.multi .bn b{font-size:24px}
 .bn i{font-style:normal;font-size:14px;font-weight:500;color:var(--mut);white-space:nowrap}
 .bn em{font-style:normal;font-size:11px;font-weight:700;color:var(--acc);margin-left:2px}
-.bn.e{align-self:center}.addf{font-size:15px;font-weight:500;color:#9aa3b5;line-height:31px}  /* 還沒填的欄位：顯示「＋組數」，不要用「–」（看起來像「一組」） */
-.bn.on b{color:var(--acc)}
+.bn.e{align-self:center}
+.addf{font-size:15px;font-weight:500;color:var(--mut2);line-height:31px}
 .bn.on{position:relative}
+.bn.on b{color:var(--acc)}
 .bn.on:after{content:"";position:absolute;left:22%;right:22%;bottom:-4px;height:3px;border-radius:2px;background:var(--acc)}
-/* 點數字後出現的調整列 */
+/* 點數字後出現的 ＋／− 調整列 */
 .edit{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:8px;border-radius:14px;background:var(--soft)}
 .eb{width:46px;height:46px;border-radius:23px;background:var(--surface);color:var(--acc);border:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 2px rgba(14,22,48,.08)}
 .eb .ic{width:20px;height:20px;stroke-width:2}
@@ -242,125 +165,134 @@ h2 small{font-size:14px;font-weight:500;color:var(--mut2,#9aa3b5);margin-left:6p
 .ev input{width:4.2em;background:none;border:0;padding:0;text-align:right;font-family:inherit;font-size:26px;font-weight:700;color:var(--fg);outline:none;font-variant-numeric:tabular-nums;-webkit-user-select:text;user-select:text}
 .ev i{font-style:normal;font-size:14px;color:var(--mut);text-align:left;min-width:2em}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{background:var(--soft);border:0;border-radius:15px;font-weight:500;color:var(--acc);line-height:1.4}
-.chip.on{background:var(--acc);color:#fff}
-.chip.ok{margin-left:auto;background:var(--acc);color:#fff}
+.note{width:100%;margin-top:10px;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:var(--fill);color:var(--fg);font-family:inherit;font-size:15px;outline:none;-webkit-user-select:text;user-select:text;transition:border-color .15s}
+/* 文字預覽：要傳給教練的內容 */
+.preview{margin:0 0 12px;padding:16px;border:0;border-radius:18px;background:var(--surface);box-shadow:var(--edge);white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.75;-webkit-user-select:text;user-select:text}
 
-.card .note{margin-top:10px;background:#f5f7fb;border-color:transparent;border-radius:10px;font-size:15px}
-/* 選單（⋯）：從下面拉上來的面板，一列一個動作 */
-.msh{padding:14px 4px 4px}
-.msh b{display:block;font-size:20px;font-weight:700}
-.msh small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
-.mlist{background:var(--surface);border-radius:14px;overflow:hidden;margin:14px 0 10px}
-.mlist button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 16px;background:none;border:0;font-size:17px;text-align:left;color:var(--fg);position:relative}
-.mlist button+button:before{content:"";position:absolute;top:0;left:48px;right:0;height:.5px;background:var(--line)}
-.mlist button .ic{color:var(--acc)}
-.mlist button.red,.mlist button.red .ic{color:var(--danger)}
-.mcancel{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--surface);color:var(--acc);font-size:17px;font-weight:700}
-/* 底部：浮起來的「複製」按鈕和膠囊分頁列 */
-nav{left:max(16px,calc(50vw - 224px));right:max(16px,calc(50vw - 224px));bottom:var(--navb);height:var(--navh);border:0;border-radius:31px;background:var(--surface);padding:5px;box-shadow:0 4px 18px rgba(14,22,48,.10),0 0 0 .5px rgba(14,22,48,.05)}
-nav button{min-height:0;height:100%;padding:0;border-radius:26px;font-size:10px;letter-spacing:.02em;color:var(--mut)}
-nav button .pill{width:100%;height:100%;min-width:0;justify-content:center;padding:0;border-radius:26px;gap:2px}
-nav button .ic{width:23px;height:23px}
-nav button.on{color:var(--acc);font-weight:700}
-nav button{position:relative;z-index:1;transition:color .25s}
-.navi{position:absolute;top:5px;bottom:5px;left:0;border-radius:26px;background:var(--soft);transition:transform .38s cubic-bezier(.32,.72,0,1),width .38s cubic-bezier(.32,.72,0,1)}  /* 淡藍膠囊滑到選中的分頁 */
+/* ---------- 灰底上的白色圓角清單（紀錄、進步、動作庫） ---------- */
+.gcard{background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:var(--edge)}
+/* 清單每一列之間的細線（左邊留白，跟 iOS 一樣） */
+.gcard>*+*:before,.prow+.prow:before,.mlist button+button:before{content:"";position:absolute;top:0;right:0;height:.5px;background:var(--line)}
+.gcard>*+*:before{left:16px}
+.prow+.prow:before{left:14px}
+.mlist button+button:before{left:48px}
+.litem,.pitem{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;min-height:52px;text-align:left;background:none;border:0;font-size:16px;line-height:1.3;transition:background .15s}
+.litem{position:relative;padding:10px 14px 10px 16px}
+.pitem{padding:10px 2px}
+.litem>span,.pitem>span{flex:1;min-width:0}
+.litem>small,.pitem>small{text-align:right;flex-shrink:0;max-width:50%}
+.litem small{color:var(--mut);font-size:14px}
+.pitem small{color:var(--mut);font-size:13px}
+.litem .go{width:16px;height:16px;color:#bdc1c6}
+.litem .pinned{width:15px;height:15px;color:var(--acc);margin-right:6px;vertical-align:-2.5px}
+.note-txt{margin:14px 2px 0;font-size:13px;line-height:1.6;color:var(--mut)}
 
-body[data-tab=today]:after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--navb) + var(--navh) + 90px);background:linear-gradient(rgba(243,245,249,0),#f3f5f9 50%);pointer-events:none;z-index:4}
-.preview{border:0;border-radius:18px;padding:16px;box-shadow:0 0 0 .5px rgba(14,22,48,.05);margin:0 0 12px}
-.primary{border-radius:14px;letter-spacing:.04em}
-.primary.alt{background:var(--soft);border-color:transparent;color:var(--acc);font-weight:700}
-
-#toast{background:var(--acc-d);border-radius:14px;bottom:calc(var(--navb) + var(--navh) + 16px)}
-body[data-tab=today] #toast{bottom:calc(var(--navb) + var(--navh) + 82px)}
-/* 灰底上的白色圓角清單（紀錄、進步、動作庫、設定） */
-.gcard{background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:0 0 0 .5px rgba(14,22,48,.05)}
-.gcard>.litem,.gcard>.hrow{border-bottom:0;position:relative;padding-left:16px;padding-right:14px}
-.gcard>.litem+.litem:before,.gcard>.hrow+.hrow:before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
-.litem small{font-size:14px}
-/* 紀錄頁：一天一張卡片 */
-.hcard{background:var(--surface);border-radius:18px;border:0;margin-bottom:10px;padding:0 16px;box-shadow:0 0 0 .5px rgba(14,22,48,.05)}
-.hcard .hhead{padding:15px 0}
-.hcard .hd b{font-size:17px;font-weight:700}
-.hcard .hd small{background:var(--soft);color:var(--acc);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:500}
-.hcard .hd small.coach{background:#e6f4ea;color:#1b7a43}  /* 教練課用綠色，一眼跟自己練分開 */
-.hcard .preview{background:#f5f7fb;box-shadow:none;border-radius:12px}
+/* ---------- 紀錄頁：一天一張卡片，點一下展開 ---------- */
+.hcard{margin-bottom:10px;padding:0 16px;border-radius:18px;background:var(--surface);box-shadow:var(--edge)}
 .hcard.open{padding-bottom:14px}
-.hcard .row.wrap{gap:6px;flex-wrap:nowrap}  /* 四個按鈕排成一行 */
-.hcard .row.wrap .sm{flex:1 1 auto;min-width:0;padding:8px 6px;gap:4px;font-size:13px;white-space:nowrap}
-.hcard .row.wrap .sm .ic{width:14px;height:14px}
-.sm{border:0;background:var(--soft);color:var(--acc);font-weight:500;border-radius:15px}
-.sm .ic{color:var(--acc)}
+.hhead{padding:15px 0}
+.hd{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.hd b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.hd small{padding:1px 7px;border-radius:8px;background:var(--soft);color:var(--acc);font-size:12px;font-weight:500}
+.hd small.coach{background:var(--green-bg);color:var(--green)}  /* 教練課用綠色，一眼跟自己練分開 */
+.chev{width:16px;height:16px;color:var(--mut)}
+.hcard .preview{background:var(--fill);box-shadow:none;border-radius:12px}
+/* 四個按鈕排成一行 */
+.acts{gap:6px}
+.acts .sm{flex:1 1 auto;min-width:0;padding:8px 6px;gap:4px;font-size:13px;white-space:nowrap}
+.acts .sm .ic{width:14px;height:14px}
 
-.sm.danger{background:#fbeeec}
-.more{border-radius:14px}
-/* 進步頁 */
-.hero{position:relative;margin-top:14px;background:var(--surface);border-radius:20px;padding:16px 16px 12px;box-shadow:0 0 0 .5px rgba(14,22,48,.05)}
-.sel{position:relative;display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:700;color:var(--acc);max-width:100%}
+/* ---------- 進步頁 ---------- */
+.hero{margin-top:14px;padding:16px 16px 12px;border-radius:20px;background:var(--surface);box-shadow:var(--edge)}
+.sel{position:relative;display:inline-flex;align-items:center;gap:4px;max-width:100%;font-size:15px;font-weight:700;color:var(--acc)}
 .sel span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sel .ic{width:16px;height:16px}
-.sel select{position:absolute;inset:-6px;opacity:0;width:auto;font-size:16px}
-.pr{display:flex;align-items:baseline;gap:6px;margin-top:6px}
-.pr b{font-size:48px;font-weight:700;letter-spacing:-.02em;line-height:1}
-.pr i{font-style:normal;font-size:17px;font-weight:500;color:var(--mut)}
-.pr em{font-style:normal;margin-left:auto;font-size:13px;color:var(--mut)}
-.hero canvas{height:170px;margin:10px 0 4px}
+.sel select{position:absolute;inset:-6px;width:auto;opacity:0;font-family:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+.best{display:flex;align-items:baseline;gap:6px;margin-top:6px;font-weight:600}
+.best b{font-size:48px;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.best i{font-style:normal;font-size:17px;font-weight:500;color:var(--mut)}
+.best em{font-style:normal;margin-left:auto;font-size:13px;color:var(--mut)}
+#chart{display:block;width:100%;height:170px;margin:10px 0 4px}
 .rng{display:flex;width:max-content;margin:4px auto 0}
 .mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.mini>div{background:var(--surface);border-radius:18px;padding:13px 14px;box-shadow:0 0 0 .5px rgba(14,22,48,.05)}
+.mini>div{padding:13px 14px;border-radius:18px;background:var(--surface);box-shadow:var(--edge)}
 .mini small{display:block;font-size:13px;color:var(--mut)}
-.mini b{display:block;font-size:24px;font-weight:700;margin-top:3px;white-space:nowrap}
+.mini b{display:block;margin-top:3px;font-size:24px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mini b i{font-style:normal;font-size:13px;font-weight:500;color:var(--mut);margin-left:2px}
-.mini b.up{color:#1b7a43}
-.hrow{padding:13px 0;font-size:15px}
-.tag{border:0;background:var(--acc);color:#fff;border-radius:6px;font-weight:700}
-/* 動作庫 */
-.srch{display:flex;align-items:center;gap:8px;margin-top:14px;height:42px;border-radius:21px;background:var(--surface);padding:0 14px;color:var(--mut2,#9aa3b5);box-shadow:0 0 0 .5px rgba(14,22,48,.06)}
+.mini b.up{color:var(--green)}
+.hrow{position:relative;display:flex;justify-content:space-between;gap:10px;padding:13px 14px 13px 16px;font-size:15px}
+.hrow span:first-child{color:var(--mut);flex-shrink:0;font-variant-numeric:tabular-nums}
+.pr{font-weight:600}
+.tag{margin-left:8px;padding:0 5px;border-radius:6px;background:var(--acc);color:#fff;font-size:10px;font-weight:700;letter-spacing:.1em;vertical-align:1px}
+
+/* ---------- 動作庫 ---------- */
+.srch{display:flex;align-items:center;gap:8px;margin-top:14px;height:42px;border-radius:21px;background:var(--surface);padding:0 14px;color:var(--mut2);box-shadow:0 0 0 .5px rgba(14,22,48,.06)}
 .srch input{flex:1;min-width:0;border:0;background:none;outline:none;font-family:inherit;font-size:16px;color:var(--fg);padding:0;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:14px;background:var(--surface);border:0;border-radius:18px;padding:14px;text-align:left;box-shadow:0 0 0 .5px rgba(14,22,48,.05)}
+.tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:14px;padding:14px;border:0;border-radius:18px;background:var(--surface);text-align:left;box-shadow:var(--edge)}
 .tile .ti{width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center}
 .tile b{display:block;font-size:17px;font-weight:700}
 .tile small{font-size:13px;color:var(--mut)}
 
-/* 彈出面板 */
-#modal{background:rgba(10,20,74,.28)}
-/* 面板的動畫：打開時從下面滑上來（iPhone 的曲線），關掉時滑下去；電腦版是淡入＋稍微放大 */
+/* ---------- 從下面拉上來的面板 ---------- */
+/* 背景暗色一次出現、一次消失，不做淡入淡出：iPhone 會在面板出現那一刻抓這個顏色去塗最上面的狀態列，之後不會跟著動畫更新 */
+#modal{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;background:rgba(10,20,74,.28)}
+#modal.in .sheet{animation:sheetUp .45s var(--ios)}
+#modal.out{pointer-events:none}
+#modal.out .sheet{animation:sheetDown .24s cubic-bezier(.4,0,1,1) forwards}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 @keyframes sheetDown{from{transform:none}to{transform:translateY(100%)}}
-@keyframes popIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes popOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(12px) scale(.97)}}
-/* 背景的暗色一打開就到位、不做淡入：iPhone 會在面板出現那一刻抓背景色去塗最上面的狀態列，淡入的話抓到的是透明，狀態列就變白 */
-#modal.in .sheet{animation:sheetUp .45s cubic-bezier(.32,.72,0,1)}
-#modal.out{pointer-events:none}  /* 關掉時暗色也不淡出，面板滑下去後一次消失（不然狀態列和下面顏色會短暫不一樣） */
-#modal.out .sheet{animation:sheetDown .24s cubic-bezier(.4,0,1,1) forwards}
-
 @media (prefers-reduced-motion:reduce){#modal.in .sheet,#modal.out .sheet{animation:none}}
-
-.sheet{background:var(--bg);border-radius:22px 22px 0 0;max-width:480px;margin:0 auto}
+.sheet{width:100%;max-width:480px;max-height:88vh;max-height:88dvh;margin:0 auto;padding:0 16px calc(16px + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;background:var(--bg)}
+.sheet:has(.plist){max-height:94vh;max-height:94dvh}
+.sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:#cdd3dd;margin:8px auto 2px}  /* 可以往下拖的小橫槓 */
 .sheet h2{margin:16px 0 10px;flex-wrap:wrap;row-gap:2px}
 .sheet h2 small{flex-basis:100%;margin:2px 0 0;font-size:13px}
+.sheet .primary{margin-top:4px;padding:14px}
+.sheet .sm{flex:1;min-height:46px;padding:12px;border-radius:14px;background:var(--surface)}
+.sheet .sm.danger{background:var(--danger-bg)}
+/* ⋯ 選單：標題＋一列一個動作 */
+.msh{padding:14px 4px 4px}
+.msh b{display:block;font-size:20px;font-weight:700}
+.msh small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.mlist{background:var(--surface);border-radius:14px;overflow:hidden;margin:14px 0 10px}
+.mlist button{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 16px;background:none;border:0;font-size:17px;text-align:left;color:var(--fg)}
+.mlist button .ic{color:var(--acc)}
+.mlist button.red,.mlist button.red .ic{color:var(--danger)}
+.mcancel{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--surface);color:var(--acc);font-size:17px;font-weight:700}
+/* 加入動作清單 */
+.pin-h{margin:16px 4px 6px;font-size:13px;letter-spacing:.04em;color:var(--mut)}
 .plist{background:var(--surface);border-radius:14px;overflow:hidden}
-.prow{border-bottom:0;position:relative;padding:0 4px 0 14px}
-.prow+.prow:before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--line)}
-.pin-h{border-bottom:0;margin:16px 4px 6px;padding:0;font-size:13px;letter-spacing:.04em}
-.sheet .add{margin:10px 0 0;width:100%;background:var(--surface);border-radius:14px;padding:14px;color:var(--acc);font-weight:500}
-.sheet .add .ic{color:var(--acc)}
-.sheet .primary{margin-top:4px}
-.sheet .sm{border-radius:14px;min-height:46px;background:var(--surface)}
-.sheet .sm.danger{background:#fbeeec}
-.field input,.field textarea,.field select,input[type=date],.note{border-color:var(--line);border-radius:12px}
-.fcell{border-radius:14px}
-/* 浮在分頁列上面的「複製文字給教練」「存檔」 */
-body[data-tab=today] .mbar{left:max(16px,calc(50vw - 224px));right:max(16px,calc(50vw - 224px));bottom:calc(var(--navb) + var(--navh) + 10px);padding:0;border:0;background:none;gap:10px}
-.mbar .primary{height:52px;border-radius:26px;padding:0 16px;font-size:16px;box-shadow:0 6px 16px rgba(20,70,159,.22)}
-.mbar .primary.alt{flex:0 0 auto;padding:0 18px;background:var(--surface);color:var(--acc);box-shadow:0 2px 10px rgba(14,22,48,.10)}
-body[data-tab=today] main{padding-bottom:calc(var(--navb) + var(--navh) + 96px)}
-.ph h1{font-size:30px}
-.card{padding:12px 14px 14px}
-.chip{min-height:0;padding:6px 12px;font-size:14px}
-.litem,.pitem{min-height:52px}
-@media (hover:none){.bn:active b{opacity:.6}.delb:active{background:#f6dcd8}.tile:active,.cbtn:active,.dots:active,.mlist button:active{background:var(--hover)}.chip:active{opacity:.7}}
+.prow{position:relative;display:flex;align-items:center;gap:2px;padding:0 4px 0 14px}
+.pitem.on>span{font-weight:600}
+.pitem b{color:var(--acc);margin-right:6px}
+.add{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:14px;background:var(--surface);color:var(--acc);font-size:16px;font-weight:500;text-align:left;transition:background .15s}
+/* 編輯動作 */
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field>span{font-size:13px;color:var(--mut)}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);font-family:inherit;font-size:16px;outline:none;-webkit-user-select:text;user-select:text;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--fg)}
+.check{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.check input{width:18px;height:18px;accent-color:var(--acc)}
+/* 欄位格：只顯示要記錄的欄位，右上角 × 拿掉；其他欄位在下面用「加欄位」加回來；單位一直顯示在數字右邊 */
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fcell{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:5px 6px 4px 10px}
+.fhead{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mut)}
+.frm{border:0;background:none;color:#9aa0a6;padding:2px;line-height:0;border-radius:6px}
+.frm .ic{width:14px;height:14px}
+.frow{display:flex;align-items:baseline;gap:4px}
+.field .fcell input{width:100%;border:0;border-radius:0;background:none;padding:2px 0;font-size:16px;font-weight:600}
+.funit{flex-shrink:0;font-size:13px;color:var(--mut)}
+.fadd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--mut)}
+
+/* ---------- 觸控：按下去時的回饋 ---------- */
+@media (hover:none){
+.ib:active,.litem:active,.pitem:active,.hhead:active,.tile:active,.cbtn:active,.dots:active,.mlist button:active,.acts .sm:not(.danger):active,.more:active,.chip:not(.on,.ok):active{background:var(--hover)}
+.primary:active{opacity:.85}
+.chip:active{opacity:.7}
+.bn:active b{opacity:.6}
+.delb:active{background:#f6dcd8}
+}
 </style>
 </head>
 <body>
@@ -372,14 +304,36 @@ body[data-tab=today] main{padding-bottom:calc(var(--navb) + var(--navh) + 96px)}
 
 <script>
 'use strict';
-const KEY = 'liftlog_v1';
+// ====================== 小工具 ======================
 const $ = s => document.querySelector(s);
-// ---------- 線條圖示：全站同一套，粗細一樣，顏色跟著文字 ----------
+const $$ = s => document.querySelectorAll(s);
+const app = $('#app'), modalEl = $('#modal');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const r2 = n => Math.round(n * 100) / 100;
+const fmtN = n => String(r2(n));
+// 使用者輸入的數字：空白、0、負數、亂打都當作「沒填」
+const num = v => { v = String(v ?? '').trim(); if (v === '') return null; const n = parseFloat(v); return isFinite(n) && n > 0 ? n : null; };
+
+// 日期都用 'YYYY-MM-DD' 字串
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayStr = () => ymd(new Date());
+const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+const ymdParts = d => d.split('-').map(Number);
+const weekday = d => { const [y, m, dd] = ymdParts(d); return WEEK[new Date(y, m - 1, dd).getDay()]; };
+const thisYear = d => d.slice(0, 4) === String(new Date().getFullYear());
+const shortDate = d => { const [, m, dd] = ymdParts(d); return `${m}/${dd}`; };                 // 10/17
+const yDate = d => thisYear(d) ? shortDate(d) : `${d.slice(2, 4)}/${shortDate(d)}`;             // 不是今年的加年份：25/6/14
+const longDate = d => `${thisYear(d) ? '' : d.slice(0, 4) + '/'}${shortDate(d)}（${weekday(d)}）`;  // 10/17（五）
+
+// 線條圖示：全站同一套，粗細一樣，顏色跟著文字
 const IC = {
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
-  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="2.8"/>',
-  chevR: '<path d="m9 6 6 6-6 6"/>', chevD: '<path d="m6 9 6 6 6-6"/>',
+  chevR: '<path d="m9 6 6 6-6 6"/>', chevD: '<path d="m6 9 6 6 6-6"/>', chevL: '<path d="m15 6-6 6 6 6"/>',
   pencil: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>',
   note: '<path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8.5 9.5h7M8.5 12.5h4"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
@@ -388,12 +342,15 @@ const IC = {
   save: '<path d="M12 4v10M8 10l4 4 4-4M5 17v3h14v-3"/>',
   repeat: '<path d="m17 3 3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/>',
   trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+  more: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="2.6"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+  // 分頁列
   dumbbell: '<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>',
   calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   chart: '<path d="M4 20h16M5 15l4-4 3 3 6-7"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
-  more: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="2.6"/>', chevL: '<path d="m15 6-6 6 6 6"/>',
-  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>', eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+  // 動作庫的分類
   fire: '<path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.1 2.4-4.6 3.5-7.4.6 1.5 1.6 2.4 2.6 2.9.4-2.4 1.7-4.6 3.4-5.9-.2 2.5 2.5 4.4 2.5 8.6 0 4.6-2.5 7.4-6 7.4Z"/>',
   core: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/>',
   heart: '<path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10Z"/>',
@@ -401,32 +358,30 @@ const IC = {
   roll: '<rect x="3.5" y="9" width="17" height="6" rx="3"/><path d="M8 9v6M12 9v6M16 9v6"/>',
 };
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
-$('#tabs').innerHTML = [['today', 'dumbbell', '今天'], ['hist', 'calendar', '紀錄'], ['prog', 'chart', '進步'], ['lib', 'list', '動作庫']]
-  .map(([t, i, l]) => `<button data-tab="${t}"><span class="pill">${ic(i)}<span>${l}</span></span></button>`).join('') + '<span class="navi"></span>';
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const pad = n => String(n).padStart(2, '0');
-const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmtN = n => String(Math.round(n * 100) / 100);
-const clone = o => JSON.parse(JSON.stringify(o));
-const G = (w, s, r) => ({ w, s, r });
-const num = v => { v = String(v ?? '').trim(); if (v === '') return null; const n = parseFloat(v); return isFinite(n) && n > 0 ? n : null; };
-const shortDate = d => { const [, m, dd] = d.split('-'); return `${+m}/${+dd}`; };
-const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
-// 不是今年的日期，前面加上年份（例如 25/6/14）
-const yDate = d => d.slice(0, 4) === String(new Date().getFullYear()) ? shortDate(d) : `${d.slice(2, 4)}/${shortDate(d)}`;
-const longDate = d => { const [y, m, dd] = d.split('-').map(Number); return `${y === new Date().getFullYear() ? '' : y + '/'}${m}/${dd}（${WEEK[new Date(y, m - 1, dd).getDay()]}）`; };
+const CAT_IC = { '熱身': 'fire', '核心訓練': 'core', '主訓練': 'dumbbell', '有氧': 'heart', '伸展': 'stretch', '滾筒按摩': 'roll' };
 
-// ---------- 預設資料 ----------
+// ====================== 資料 ======================
+// S = { categories, exercises: 動作庫, logs: 存好的紀錄, draft: 今天頁正在記的內容 }
+// 每一段（seg）的欄位：w 重量 / s 組數 / r 次數 / sec 秒 / min 分鐘 / km 公里 / trip 趟；p 加一片；d 降重
+const KEY = 'liftlog_v1';
+const DEFAULT_CATS = ['熱身', '核心訓練', '主訓練'];
+const FKEYS = ['w', 's', 'r', 'sec', 'min', 'km', 'trip'];
+const FL = { w: '重量', s: '組數', r: '次數', sec: '秒數', min: '分鐘', km: '公里', trip: '趟數' };
+const UNIT = { w: '公斤', s: '組', r: '下', sec: '秒', min: '分鐘', km: '公里', trip: '趟' };
+const STEP = { s: 1, r: 1, sec: 5, min: 1, km: 0.5, trip: 1 };  // 重量的每次加減在各動作自己設定
+const DEFAULT_FIELDS = { w: true, s: true, r: true, sec: false, min: false, km: false, trip: false };
+const G = (w, s, r) => ({ w, s, r });
+const newDraft = (date = todayStr()) => ({ date, who: '自己', entries: [] });
+
 function seed() {
   const ex = (id, name, cat, segs, o = {}) => ({ id, name, cat, segs, perSide: !!o.perSide, step: o.step ?? 2.5, fields: { w: !!o.w, s: true, r: true } });
-  const N = [G(null, null, null)];
+  const N = () => [G(null, null, null)];
   const exercises = [
-    ex('band_shoulder', '彈力帶繞肩', '熱身', N),
-    ex('band_8', '彈力帶8字繞肩', '熱身', N),
-    ex('kneel_step', '單跪姿側跨步', '熱身', N),
-    ex('wgs', '全世界最好的伸展', '熱身', N),
-    ex('kb_halo', '壺鈴繞肩', '熱身', [G(null, null, null)], { w: true, step: 2 }),
+    ex('band_shoulder', '彈力帶繞肩', '熱身', N()),
+    ex('band_8', '彈力帶8字繞肩', '熱身', N()),
+    ex('kneel_step', '單跪姿側跨步', '熱身', N()),
+    ex('wgs', '全世界最好的伸展', '熱身', N()),
+    ex('kb_halo', '壺鈴繞肩', '熱身', N(), { w: true, step: 2 }),
     ex('deadbug', '死蟲式', '核心訓練', [G(null, null, 10)], { perSide: true }),
     ex('9090', '90/90', '核心訓練', [G(null, null, 10)], { perSide: true }),
     ex('sq_hip', '深蹲臀部抬起', '核心訓練', [G(null, null, 10)]),
@@ -444,43 +399,74 @@ function seed() {
     ex('curl_ss', 'W槓二頭彎舉+三頭法式彎舉', '主訓練', [G(null, 3, 10)]),
     ex('lat_raise', '啞鈴側平舉', '主訓練', [G(null, 4, 10)], { w: true }),
   ];
-  return { v: 1, categories: ['熱身', '核心訓練', '主訓練'], exercises, logs: [], draft: { date: todayStr(), entries: [] } };
+  return { v: 1, categories: [...DEFAULT_CATS], exercises, logs: [], draft: newDraft() };
 }
 
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || !Array.isArray(S.exercises)) S = seed();
-if (!S.draft) S.draft = { date: todayStr(), entries: [] };
-if (!S.draft.entries.length) S.draft.date = todayStr();
-S.draft.who ||= '自己';
-// 有「教練課／自己練」標記但沒有 imp 的舊紀錄，都是從 LINE 匯入的；之後自己記的會標 imp: false
-S.logs.forEach(l => { if (l.who && !('imp' in l)) l.imp = true; });
-// 舊資料升級：沒有設定欄位的動作，如果從來沒有重量，就預設隱藏重量欄
-S.exercises.forEach(x => {
-  if (x.fields) return;
-  const hasW = x.segs.some(g => g.w != null) || S.logs.some(l => l.entries.some(e => e.exId === x.id && e.segs.some(g => g.w != null)));
-  x.fields = { w: hasW, s: true, r: true };
-});
-S.draft.entries.forEach(e => { const x = S.exercises.find(x => x.id === e.exId); if (x && !e.fields) e.fields = { ...x.fields }; });
+function load() {
+  let s;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; }
+  if (!s || !Array.isArray(s.exercises)) s = seed();
+  s.draft ||= newDraft();
+  if (!s.draft.entries.length) s.draft.date = todayStr();
+  s.draft.who ||= '自己';
+  // 舊資料升級：沒有設定欄位的動作，如果從來沒有重量，就預設隱藏重量欄
+  const hasW = segs => segs.some(g => g.w != null);
+  for (const x of s.exercises) {
+    if (!x.fields) x.fields = { w: hasW(x.segs) || s.logs.some(l => l.entries.some(e => e.exId === x.id && hasW(e.segs))), s: true, r: true };
+  }
+  for (const e of s.draft.entries) {
+    const x = s.exercises.find(x => x.id === e.exId);
+    if (x && !e.fields) e.fields = { ...x.fields };
+  }
+  return s;
+}
+let S = load();
+
 // 存檔：連續操作時合併成一次寫入（避免每按一下就卡一下），離開頁面前一定會寫入
 let saveT = null, dataVer = 0;
 const flush = () => { clearTimeout(saveT); saveT = null; localStorage.setItem(KEY, JSON.stringify(S)); };
-const save = () => { dataVer++; S.updatedAt = Date.now(); clearTimeout(saveT); saveT = setTimeout(flush, 400); };
+const save = () => { dataVer++; clearTimeout(saveT); saveT = setTimeout(flush, 400); };
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveT) flush(); });
 flush();
 
-let tab = 'today', progEx = null, pickerCat = null, editorBack = null;
+const findEx = id => S.exercises.find(x => x.id === id);
+const findEntry = id => S.draft.entries.find(e => e.id === id);
+const findLog = id => S.logs.find(l => l.id === id);
+const fieldsOf = x => ({ ...DEFAULT_FIELDS, ...x.fields });
+const stepOf = (e, f) => f === 'w' ? (e.step || 2.5) : STEP[f];
+const unitOf = (e, f) => f === 'r' && e.perSide ? '下（一邊）' : UNIT[f];
+// 分類順序：設定裡的分類在前，資料裡有、但分類已經被刪掉的接在後面
+const allCats = items => [...new Set([...S.categories, ...items.map(x => x.cat)])];
+// 置頂的動作排最前面（依置頂的先後），其他維持原本順序
+const pinSort = list => [...list].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (a.pinned || 0) - (b.pinned || 0));
 
-// ---------- 文字格式 ----------
-// 欄位：w 重量 / s 組數 / r 次數 / sec 秒 / min 分鐘 / km 公里 / trip 趟
-const FKEYS = ['w', 's', 'r', 'sec', 'min', 'km', 'trip'];
-const ALLF = { w: true, s: true, r: true, sec: false, min: false, km: false, trip: false };
-const FL = { w: '重量', s: '組數', r: '次數', sec: '秒數', min: '分鐘', km: '公里', trip: '趟數' };
-const STEP = { s: 1, r: 1, sec: 5, min: 1, km: 0.5, trip: 1 };
-const fieldsOf = x => ({ ...ALLF, ...(x.fields || {}) });
+// 排序過的紀錄、每個動作的歷次紀錄：只在資料變動（save）後重算一次
+let memo = { ver: -1 };
+function idx() {
+  if (memo.ver === dataVer) return memo;
+  const sorted = [...S.logs].sort((a, b) => a.date.localeCompare(b.date));
+  const byEx = new Map();  // exId → [{ l: 那天的紀錄, e: 那個動作 }]，由舊到新
+  for (const l of sorted) for (const e of l.entries) {
+    if (!byEx.has(e.exId)) byEx.set(e.exId, []);
+    byEx.get(e.exId).push({ l, e });
+  }
+  return memo = { ver: dataVer, sorted, byEx };
+}
+// 加入動作時的起始數字：上次的紀錄；但如果之後有改過預設值，就用新的預設值
+function startSegs(x) {
+  const hist = idx().byEx.get(x.id), hit = hist && hist[hist.length - 1];
+  if (hit && (hit.l.savedAt || Date.parse(hit.l.date)) > (x.defAt || 0)) return clone(hit.e.segs);
+  return clone(x.segs);
+}
+const newEntryFrom = x => ({ id: uid(), exId: x.id, name: x.name, cat: x.cat, perSide: x.perSide, step: x.step || 2.5, plate: x.plate || null, fields: { ...fieldsOf(x) }, segs: startSegs(x) });
 // 實際重量 = 重量 + 額外一片（文字裡直接加上去）
-const effW = (g, x) => g.w == null ? null : Math.round((g.w + (g.p && x.plate ? x.plate : 0)) * 100) / 100;
+const effW = (g, x) => g.w == null ? null : r2(g.w + (g.p && x.plate ? x.plate : 0));
+// 某個欄位在這次紀錄裡的最大值
+const maxF = (e, f) => { const v = e.segs.map(g => f === 'w' ? effW(g, e) : g[f]).filter(v => v != null); return v.length ? Math.max(...v) : null; };
+
+// ====================== 傳給教練的文字 ======================
+// 例：槓鈴深蹲 90公斤 5組2下／90/95/100公斤 各1下／、降至 30公斤 17下／A 15公斤 + B 10公斤 3組10下
 function segText(g, x, fs = fieldsOf(x)) {
   const p = [];
   const w = effW(g, x);
@@ -500,13 +486,12 @@ function segsText(segs, x) {
   // d = 降重：從這一段開始是「降至」（降重那段只有 1 組時不寫「1組」）
   const cut = segs.findIndex((g, i) => i && g.d);
   if (cut > 0) {
-    const rest = segs.slice(cut).map((g, i) => ({ ...g, d: false }));
+    const rest = segs.slice(cut).map(g => ({ ...g, d: false }));
     if (rest.length === 1 && rest[0].s === 1) rest[0].s = null;
     return segsText(segs.slice(0, cut), x) + '、降至 ' + segsText(rest, x);
   }
   const fs = fieldsOf(x);
   const same = a => a.every(v => v === a[0]);
-  const U = { w: '公斤', r: '下', sec: '秒' };
   if (segs.length > 1 && segs.every(g => (g.s == null || g.s === 1) && g.min == null && g.km == null && g.trip == null)) {
     const val = (g, f) => !fs[f] ? null : f === 'w' ? effW(g, x) : g[f];
     const cols = ['w', 'r', 'sec'].map(f => [f, segs.map(g => val(g, f))]).filter(([, a]) => a.some(v => v != null));
@@ -514,14 +499,13 @@ function segsText(segs, x) {
       const side = f => f === 'r' && x.perSide ? '一邊' : '';
       if (cols.every(([, a]) => same(a))) {
         const w = cols.find(([f]) => f === 'w'), rest = cols.filter(([f]) => f !== 'w');
-        return [w ? fmtN(w[1][0]) + '公斤' : '', `${segs.length}組` + rest.map(([f, a]) => side(f) + fmtN(a[0]) + U[f]).join('')].filter(Boolean).join(' ');
+        return [w ? fmtN(w[1][0]) + '公斤' : '', `${segs.length}組` + rest.map(([f, a]) => side(f) + fmtN(a[0]) + UNIT[f]).join('')].filter(Boolean).join(' ');
       }
-      return cols.map(([f, a]) => same(a) ? (f === 'w' ? '' : '各') + side(f) + fmtN(a[0]) + U[f] : side(f) + a.map(fmtN).join('/') + U[f]).join(' ');
+      return cols.map(([f, a]) => same(a) ? (f === 'w' ? '' : '各') + side(f) + fmtN(a[0]) + UNIT[f] : side(f) + a.map(fmtN).join('/') + UNIT[f]).join(' ');
     }
   }
   return segs.map(g => segText(g, x, fs)).filter(Boolean).join(' ');
 }
-const segsSummary = (segs, x) => segsText(segs, x);
 const nameWithNote = e => e.name + (e.note ? `（${e.note}）` : '');
 const entryText = e => [nameWithNote(e), segsText(e.segs, e)].filter(Boolean).join(' ');
 // 超級組：ssNext = true 表示「和下一個動作一起做」
@@ -544,133 +528,82 @@ function ssText(group) {
   }
   return group.map(entryText).join(' + ');
 }
-function allCats(entries) {
-  const cats = [...S.categories];
-  entries.forEach(e => { if (!cats.includes(e.cat)) cats.push(e.cat); });
-  return cats;
-}
 function dayText(date, entries) {
   let out = shortDate(date);
   for (const c of allCats(entries)) {
     const list = entries.filter(e => e.cat === c);
-    if (!list.length) continue;
-    out += `\n\n${c}\n` + groupSS(list).map((g, i) => `${i + 1}、${ssText(g)}`).join('\n');
+    if (list.length) out += `\n\n${c}\n` + groupSS(list).map((g, i) => `${i + 1}、${ssText(g)}`).join('\n');
   }
   return out;
 }
-// 排序過的紀錄與「每個動作最近一次的紀錄」只在資料變動時重算一次
-let memo = { ver: -1 };
-function idx() {
-  if (memo.ver !== dataVer || memo.logs !== S.logs || memo.n !== S.logs.length) {
-    const sorted = [...S.logs].sort((a, b) => a.date.localeCompare(b.date));
-    const last = new Map(), byEx = new Map();
-    for (const l of sorted) for (const e of l.entries) {
-      last.set(e.exId, { l, e });
-      if (!byEx.has(e.exId)) byEx.set(e.exId, []);
-      byEx.get(e.exId).push({ l, e });
-    }
-    memo = { ver: dataVer, logs: S.logs, n: S.logs.length, sorted, last, byEx };
-  }
-  return memo;
-}
-const sortedLogs = () => idx().sorted.slice();
-// 加入動作時的起始數字：上次的紀錄；但如果之後有改過預設值，就用新的預設值
-function startSegs(x) {
-  const hit = idx().last.get(x.id);
-  if (hit && (hit.l.savedAt || Date.parse(hit.l.date)) > (x.defAt || 0)) return clone(hit.e.segs);
-  return clone(x.segs);
-}
-// 某個欄位在這次紀錄裡的最大值（重量會加上額外一片）
-const maxF = (e, f) => { const v = e.segs.map(g => f === 'w' ? effW(g, e) : g[f]).filter(v => v != null); return v.length ? Math.max(...v) : null; };
 
-// ---------- 畫面 ----------
-const TITLES = { today: '今天的訓練', hist: '訓練紀錄', prog: '進步', lib: '動作庫' };
-let edit = null;  // 今天頁正在調整的數字：{ eid, si, f }
-let libCat = null, libQ = '';  // 動作庫：點進去的分類、搜尋的字
-let progRange = 'all';  // 進步頁的時間範圍
+// ====================== 畫面狀態 ======================
+let tab = 'today';
+let edit = null;                          // 今天頁正在調整的數字：{ eid, si, f }
+let histLimit = 60;                       // 紀錄頁一次只畫 60 天，往下按「顯示更多」
+const openLogs = new Set();               // 紀錄頁裡展開的那幾天
+let progEx = null, progRange = 'all';     // 進步頁選的動作、時間範圍
+let libCat = null, libQ = '';             // 動作庫：點進去的分類、搜尋的字
+let pickerCat = null, editorBack = null;  // 加入動作清單的分類；從清單打開編輯畫面時，存檔後回到哪個分類
+
 function render() {
   // 膠囊切換鈕：先記住白色膠囊原本在哪，重畫後從原位置滑到新選項
   const prevTg = {};
-  document.querySelectorAll('#app .tg[data-tg]').forEach(t => { const on = t.querySelector('button.on'); if (on) prevTg[t.dataset.tg] = [on.offsetLeft, on.offsetWidth]; });
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $$('#app .tg[data-tg]').forEach(t => { const on = t.querySelector('button.on'); if (on) prevTg[t.dataset.tg] = [on.offsetLeft, on.offsetWidth]; });
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   document.body.dataset.tab = tab;
-  $('#app').innerHTML = pageHead() + ({ today: vToday, hist: vHist, prog: vProg, lib: vLib })[tab]();
+  app.innerHTML = pageHead() + VIEWS[tab]();
   if (tab === 'prog') drawChart();
   slideTg(prevTg); slideNav();
 }
-// 滑動的膠囊：一個獨立的白色（或淡藍）方塊，用 transform 滑到選中的按鈕底下
+// 滑動的膠囊：from = 從哪裡開始滑（[left, width]，不給就從目前位置）
 function slideTo(ind, on, from) {
   const set = (l, w) => { ind.style.transform = `translateX(${l}px)`; ind.style.width = w + 'px'; };
-  if (from) { ind.style.transition = 'none'; set(from[0], from[1]); void ind.offsetWidth; ind.style.transition = ''; }
+  if (from) { ind.style.transition = 'none'; set(...from); void ind.offsetWidth; ind.style.transition = ''; }
   set(on.offsetLeft, on.offsetWidth);
 }
+const at = el => [el.offsetLeft, el.offsetWidth];
 function slideTg(prev) {
-  document.querySelectorAll('#app .tg[data-tg]').forEach(t => {
+  $$('#app .tg[data-tg]').forEach(t => {
     const on = t.querySelector('button.on'); if (!on) return;
     const ind = document.createElement('span'); ind.className = 'tgi'; t.prepend(ind);
     const p = prev[t.dataset.tg];
-    slideTo(ind, on, p && p[0] !== on.offsetLeft ? p : [on.offsetLeft, on.offsetWidth]);
+    slideTo(ind, on, p && p[0] !== on.offsetLeft ? p : at(on));
   });
 }
 let navReady = false;
 function slideNav() {
   const ind = $('#tabs .navi'), on = $('#tabs button.on'); if (!ind || !on) return;
-  slideTo(ind, on, navReady ? null : [on.offsetLeft, on.offsetWidth]);  // 第一次打開不要滑
+  slideTo(ind, on, navReady ? null : at(on));  // 第一次打開不要滑
   navReady = true;
 }
-addEventListener('resize', () => { navReady = false; slideNav(); document.querySelectorAll('#app .tg .tgi').forEach(i => { const on = i.parentElement.querySelector('button.on'); if (on) slideTo(i, on, [on.offsetLeft, on.offsetWidth]); }); });
+addEventListener('resize', () => {
+  navReady = false; slideNav();
+  $$('#app .tg .tgi').forEach(i => { const on = i.parentElement.querySelector('button.on'); if (on) slideTo(i, on, at(on)); });
+});
 
-const UNIT = { w: '公斤', s: '組', r: '下', sec: '秒', min: '分鐘', km: '公里', trip: '趟' };
-const unitOf = (e, f) => f === 'r' && e.perSide ? '下（一邊）' : UNIT[f];
-// 上次做這個動作是哪天、做了多少（不算今天這筆）
-function lastText(exId) {
-  const arr = idx().byEx.get(exId) || [];
-  for (let i = arr.length - 1; i >= 0; i--) {
-    const { l, e } = arr[i];
-    if (l.date < S.draft.date) return `上次 ${yDate(l.date)}　${segsText(e.segs, e)}`.trim();
-  }
-  return '';
-}
-function entryCard(e, prev, next) {
-  const fs = fieldsOf(e), vis = FKEYS.filter(f => fs[f]);
-  const inSS = e.ssNext || (prev && prev.ssNext);
-  const ed = edit && edit.eid === e.id && e.segs[edit.si] && fs[edit.f] ? edit : null;
-  // 卡片上不顯示「上次…」（使用者覺得多餘），只在 ⋯ 選單的標題下面看得到
-  const multi = e.segs.length > 1;
-  const nums = vis.length ? e.segs.map((g, si) => `<div class="big ${multi ? 'multi' : ''}" data-si="${si}">${si ? `<span class="segl">${g.d ? '降至' : '第' + (si + 1) + '段'}</span>` : ''}${vis.map(f => {
-      const v = g[f], on = ed && ed.si === si && ed.f === f;
-      return `<button class="bn ${v == null ? 'e' : ''} ${on ? 'on' : ''}" data-act="editNum" data-f="${f}" title="調整${FL[f]}">${v == null ? `<span class="addf">＋${FL[f]}</span>` : `<b>${fmtN(v)}</b><i>${unitOf(e, f).replace('（一邊）', '')}</i>`}${f === 'w' && g.p && e.plate ? `<em>+${fmtN(e.plate)}</em>` : ''}</button>`;
-    }).join('')}</div>`).join('') : '';
-  let panel = '';
-  if (ed) {
-    const g = e.segs[ed.si], f = ed.f, step = f === 'w' ? (e.step || 2.5) : STEP[f];
-    panel = `<div data-si="${ed.si}"><div class="edit"><button class="eb" data-act="inc" data-f="${f}" data-d="-1" title="減少">${ic('minus')}</button>
-      <label><small>${FL[f]}${multi ? `・第 ${ed.si + 1} 段` : ''}（每次 ${fmtN(step)}${UNIT[f]}）</small><span class="ev"><input data-f="${f}" inputmode="decimal" value="${g[f] ?? ''}" placeholder="–"><i>${unitOf(e, f)}</i></span></label>
-      <button class="eb" data-act="inc" data-f="${f}" data-d="1" title="增加">${ic('plus')}</button></div>
-      <div class="chips"><button class="chip" data-act="addSeg" title="${fs.w ? '例如換重量再做一組' : '再加一段'}">＋ 加一段</button>${e.plate && fs.w ? `<button class="chip ${g.p ? 'on' : ''}" data-act="plate">加一片 ${fmtN(e.plate)}公斤</button>` : ''}${ed.si ? `<button class="chip ${g.d ? 'on' : ''}" data-act="drop" title="這一段是降重">降至</button>` : ''}${multi ? `<button class="chip" data-act="delSeg">刪掉這段</button>` : ''}<button class="chip ok" data-act="closeEdit">完成</button></div></div>`;
-  }
-  const note = e.note || e.noteOpen ? `<input class="note" data-note="1" value="${esc(e.note || '')}" placeholder="備註，例如：最後一組失敗、需要幫補">` : '';
-  return `<div class="card ${inSS ? 'ss' : ''} ${e.ssNext && next ? 'ssn' : ''} ${ed ? 'ed' : ''}" data-eid="${e.id}">
-    <div class="ct"><span class="grip" data-drag="1" title="按住拖曳，調整順序">${ic('grip')}</span><div class="ctt"><div class="name">${inSS ? '<span class="sstag">超級組</span>' : ''}${esc(e.name)}</div></div><button class="dots" data-act="menu" title="更多">${ic('more')}</button><button class="delb" data-act="del" title="從今天移除">${ic('trash')}</button></div>
-    ${nums}${panel}${note}
-  </div>`;
-}
+// ---------- 頁首 ----------
+const TITLES = { hist: '訓練紀錄', prog: '進步', lib: '動作庫' };
+const ph = (left, right = '') => `<div class="ph"><div>${left}</div><div class="rb">${right}</div></div>`;
+const newExBtn = cat => `<button class="cbtn" data-act="newEx" data-cat="${esc(cat)}" title="新增${esc(cat)}動作">${ic('plus')}</button>`;
 function pageHead() {
-  if (tab === 'today') {
-    const d = S.draft, [y, m, dd] = d.date.split('-').map(Number);
-    // 標題直接是日期（使用者覺得「今天的訓練」多餘），點日期可以改
-    return `<div class="ph"><div><label class="dateh" title="改日期"><h1>${m}月${dd}日 星期${WEEK[new Date(y, m - 1, dd).getDay()]}</h1>${ic('chevD')}<input type="date" id="draftDate" value="${d.date}"></label></div>
-      <div class="rb"><button class="cbtn" data-act="todayMenu" title="更多">${ic('more')}</button></div></div>`;
+  if (tab === 'today') {  // 標題直接是日期，點日期可以改
+    const d = S.draft.date, [, m, dd] = ymdParts(d);
+    return ph(`<label class="dateh" title="改日期"><h1>${m}月${dd}日 星期${weekday(d)}</h1>${ic('chevD')}<input type="date" id="draftDate" value="${d}"></label>`,
+      `<button class="cbtn" data-act="todayMenu" title="更多">${ic('more')}</button>`);
   }
-  if (tab === 'lib' && libCat) {
-    const n = S.exercises.filter(x => x.cat === libCat).length;
-    return `<div class="ph"><div><button class="back" data-act="libBack">${ic('chevL')}動作庫</button><h1>${esc(libCat)}</h1></div><div class="rb"><button class="cbtn" data-act="newEx" data-cat="${esc(libCat)}" title="新增${esc(libCat)}動作">${ic('plus')}</button></div></div>`;
-  }
-  const right = tab === 'lib' ? `<button class="cbtn" data-act="newEx" data-cat="" title="新增動作">${ic('plus')}</button>` : '';
-  return `<div class="ph"><div><div class="eyebrow">${hdrMeta().map(esc).join('　')}</div><h1>${TITLES[tab]}</h1></div><div class="rb">${right}</div></div>`;
+  if (tab === 'lib' && libCat) return ph(`<button class="back" data-act="libBack">${ic('chevL')}動作庫</button><h1>${esc(libCat)}</h1>`, newExBtn(libCat));
+  return ph(`<div class="eyebrow">${hdrMeta().map(esc).join('　')}</div><h1>${TITLES[tab]}</h1>`, tab === 'lib' ? newExBtn('') : '');
 }
-function renderHdr() { const ph = $('#app .ph'); if (ph) ph.outerHTML = pageHead(); }
+// 頁首上面那行藍色小字
+function hdrMeta() {
+  const { sorted, byEx } = idx();
+  if (tab === 'hist') return sorted.length ? [`共 ${sorted.length} 天`, `最近一次 ${longDate(sorted[sorted.length - 1].date)}`] : ['還沒有紀錄'];
+  if (tab === 'prog') return [`${byEx.size} 個動作有紀錄`];
+  return [`${S.exercises.length} 個動作`, `${S.categories.length} 個分類`];
+}
 
+// ---------- 今天 ----------
 function vToday() {
   const d = S.draft, n = d.entries.length;
   const sets = d.entries.reduce((a, e) => a + e.segs.reduce((b, g) => b + (fieldsOf(e).s && g.s ? g.s : 1), 0), 0);
@@ -680,225 +613,319 @@ function vToday() {
     h += `<section><div class="sech"><h2>${esc(c)}${list.length ? `<small>${list.length}</small>` : ''}</h2><button class="addc" data-act="pick" data-cat="${esc(c)}">${ic('plus')}加入</button></div>${list.map((e, i) => entryCard(e, list[i - 1], list[i + 1])).join('')}</section>`;
   }
   // 最下面是文字預覽（按「⋯ → 文字預覽」會捲過來）
-  h += `<section class="today-side"><div class="sech"><h2>文字預覽<small>傳給教練的內容</small></h2></div><pre class="preview">${esc(dayText(d.date, d.entries))}</pre></section>
+  h += `<section id="todayText"><div class="sech"><h2>文字預覽<small>傳給教練的內容</small></h2></div><pre class="preview">${esc(dayText(d.date, d.entries))}</pre></section>
     <div class="mbar"><button class="primary" data-act="copyDraft">${ic('copy')}複製文字給教練</button><button class="primary alt" data-act="saveDraft" title="存到 ${shortDate(d.date)} 的紀錄">${ic('save')}存檔</button></div>`;
   return h;
 }
+// 一張動作卡片：名稱、大數字；點數字（.bn）才出現 ＋／− 調整列（.edit）
+function entryCard(e, prev, next) {
+  const fs = fieldsOf(e), vis = FKEYS.filter(f => fs[f]);
+  const inSS = e.ssNext || prev?.ssNext;
+  const ed = edit && edit.eid === e.id && e.segs[edit.si] && fs[edit.f] ? edit : null;
+  const multi = e.segs.length > 1;
+  const cell = (g, si, f) => {
+    const v = g[f], on = ed && ed.si === si && ed.f === f;
+    return `<button class="bn ${v == null ? 'e' : ''} ${on ? 'on' : ''}" data-act="editNum" data-f="${f}" title="調整${FL[f]}">${v == null ? `<span class="addf">＋${FL[f]}</span>` : `<b>${fmtN(v)}</b><i>${UNIT[f]}</i>`}${f === 'w' && g.p && e.plate ? `<em>+${fmtN(e.plate)}</em>` : ''}</button>`;
+  };
+  const nums = vis.length ? e.segs.map((g, si) => `<div class="big ${multi ? 'multi' : ''}" data-si="${si}">${si ? `<span class="segl">${g.d ? '降至' : '第' + (si + 1) + '段'}</span>` : ''}${vis.map(f => cell(g, si, f)).join('')}</div>`).join('') : '';
+  const note = e.note || e.noteOpen ? `<input class="note" data-note="1" value="${esc(e.note || '')}" placeholder="備註，例如：最後一組失敗、需要幫補">` : '';
+  return `<div class="card ${inSS ? 'ss' : ''} ${e.ssNext && next ? 'ssn' : ''} ${ed ? 'ed' : ''}" data-eid="${e.id}">
+    <div class="ct"><span class="grip" data-drag="1" title="按住拖曳，調整順序">${ic('grip')}</span><div class="ctt"><div class="name">${inSS ? '<span class="sstag">超級組</span>' : ''}${esc(e.name)}</div></div><button class="dots" data-act="menu" title="更多">${ic('more')}</button><button class="delb" data-act="del" title="從今天移除">${ic('trash')}</button></div>
+    ${nums}${ed ? editPanel(e, ed, fs, multi) : ''}${note}
+  </div>`;
+}
+function editPanel(e, { si, f }, fs, multi) {
+  const g = e.segs[si];
+  const chip = (act, label, on, title) => `<button class="chip${on ? ' on' : ''}" data-act="${act}"${title ? ` title="${title}"` : ''}>${label}</button>`;
+  return `<div data-si="${si}"><div class="edit"><button class="eb" data-act="inc" data-f="${f}" data-d="-1" title="減少">${ic('minus')}</button>
+      <label><small>${FL[f]}${multi ? `・第 ${si + 1} 段` : ''}（每次 ${fmtN(stepOf(e, f))}${UNIT[f]}）</small><span class="ev"><input data-f="${f}" inputmode="decimal" value="${g[f] ?? ''}" placeholder="–"><i>${unitOf(e, f)}</i></span></label>
+      <button class="eb" data-act="inc" data-f="${f}" data-d="1" title="增加">${ic('plus')}</button></div>
+      <div class="chips">${chip('addSeg', '＋ 加一段', false, fs.w ? '例如換重量再做一組' : '再加一段')}${e.plate && fs.w ? chip('plate', `加一片 ${fmtN(e.plate)}公斤`, g.p) : ''}${si ? chip('drop', '降至', g.d, '這一段是降重') : ''}${multi ? chip('delSeg', '刪掉這段') : ''}<button class="chip ok" data-act="closeEdit">完成</button></div></div>`;
+}
+// ⋯ 選單（從下面拉上來的面板）
+const menuSheet = (title, sub, buttons, attrs = '') => `<div class="msh"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>
+    <div class="mlist"${attrs}>${buttons}</div>
+    <button class="mcancel" data-act="closeModal">取消</button>`;
+const menuBtn = (act, icon, label, cls) => `<button${cls ? ` class="${cls}"` : ''} data-act="${act}">${ic(icon)}${label}</button>`;
+// 上次做這個動作是哪天、做了多少（不算今天這筆）；平常不顯示，只在 ⋯ 選單的標題下面
+function lastText(exId) {
+  const hist = idx().byEx.get(exId) || [];
+  for (let i = hist.length - 1; i >= 0; i--) {
+    const { l, e } = hist[i];
+    if (l.date < S.draft.date) return `上次 ${yDate(l.date)}　${segsText(e.segs, e)}`;
+  }
+  return '';
+}
 function entryMenu(e) {
   const list = S.draft.entries.filter(x => x.cat === e.cat), next = list[list.indexOf(e) + 1];
-  const canEdit = S.exercises.some(x => x.id === e.exId), last = lastText(e.exId);
-  modal(`<div class="msh"><b>${esc(e.name)}</b>${last ? `<small>${esc(last)}</small>` : ''}</div>
-    <div class="mlist" data-meid="${e.id}"><button data-act="m_note">${ic('note')}${e.note ? '修改備註' : '加備註'}</button>
-    ${next ? `<button data-act="m_link">${ic('link')}${e.ssNext ? '取消和下一個的超級組' : '和下一個動作做超級組'}</button>` : ''}
-    ${canEdit ? `<button data-act="m_edit">${ic('pencil')}編輯動作（預設值、欄位）</button>` : ''}</div>
-    <button class="mcancel" data-act="closeModal">取消</button>`);
+  modal(menuSheet(e.name, lastText(e.exId),
+    menuBtn('m_note', 'note', e.note ? '修改備註' : '加備註') +
+    (next ? menuBtn('m_link', 'link', e.ssNext ? '取消和下一個的超級組' : '和下一個動作做超級組') : '') +
+    (findEx(e.exId) ? menuBtn('m_edit', 'pencil', '編輯動作（預設值、欄位）') : ''),
+    ` data-meid="${e.id}"`));
 }
 function todayMenu() {
-  modal(`<div class="msh"><b>今天的訓練</b></div><div class="mlist"><button data-act="t_preview">${ic('eye')}文字預覽</button><button class="red" data-act="t_clear">${ic('trash')}清空今天</button></div>
-    <button class="mcancel" data-act="closeModal">取消</button>`);
+  modal(menuSheet('今天的訓練', '', menuBtn('t_preview', 'eye', '文字預覽') + menuBtn('t_clear', 'trash', '清空今天', 'red')));
 }
 
-let histLimit = 60;  // 紀錄頁一次只畫 60 天，往下按「顯示更多」
-const openLogs = new Set();  // 紀錄頁裡展開的那幾天（預設全部收合，只顯示日期）
+// ---------- 紀錄 ----------
 function vHist() {
-  const all = sortedLogs().reverse(), logs = all.slice(0, histLimit);
-  if (!logs.length) return '<p class="muted" style="margin-top:20px">還沒有紀錄。在「今天」按「存檔」就會出現在這裡。</p>';
-  return '<div style="height:14px"></div>' + logs.map(l => {
-    const open = openLogs.has(l.id);
+  const all = [...idx().sorted].reverse(), logs = all.slice(0, histLimit);
+  if (!logs.length) return '<p class="muted empty">還沒有紀錄。在「今天」按「存檔」就會出現在這裡。</p>';
+  const btn = (act, icon, label, cls = '') => `<button class="sm${cls}" data-act="${act}">${ic(icon)}${label}</button>`;
+  return '<div class="sp"></div>' + logs.map(l => {
+    const open = openLogs.has(l.id), coach = l.who === '教練';
     return `<div class="hcard ${open ? 'open' : ''}" data-lid="${l.id}">
-    <div class="row between hhead" data-act="toggleLog"><span class="hd"><b>${longDate(l.date)}</b>${l.who ? `<small class="${l.who === '教練' ? 'coach' : ''}">${l.who === '教練' ? '教練課' : '自己練'}</small>` : ''}</span><span class="muted">${l.entries.length} 個動作 ${ic(open ? 'chevD' : 'chevR', 'chev')}</span></div>
+    <div class="row between hhead" data-act="toggleLog"><span class="hd"><b>${longDate(l.date)}</b>${l.who ? `<small class="${coach ? 'coach' : ''}">${coach ? '教練課' : '自己練'}</small>` : ''}</span><span class="muted">${l.entries.length} 個動作 ${ic(open ? 'chevD' : 'chevR', 'chev')}</span></div>
     ${open ? `<pre class="preview">${esc(dayText(l.date, l.entries))}</pre>
-    <div class="row wrap"><button class="sm" data-act="copyLog">${ic('copy')}複製文字</button><button class="sm" data-act="redoLog">${ic('repeat')}再練一次</button><button class="sm" data-act="editLog">${ic('pencil')}修改</button><button class="sm danger" data-act="delLog">${ic('trash')}刪除</button></div>` : ''}
+    <div class="row acts">${btn('copyLog', 'copy', '複製文字')}${btn('redoLog', 'repeat', '再練一次')}${btn('editLog', 'pencil', '修改')}${btn('delLog', 'trash', '刪除', ' danger')}</div>` : ''}
   </div>`;
   }).join('') + (all.length > logs.length ? `<button class="sm more" data-act="moreHist">再顯示 60 天（還有 ${all.length - logs.length} 天）</button>` : '');
 }
 
+// ---------- 進步 ----------
 const RANGES = [['3m', '3個月', 3], ['6m', '6個月', 6], ['1y', '1年', 12], ['all', '全部', 0]];
-function inRange(date) {
-  const r = RANGES.find(x => x[0] === progRange);
-  if (!r || !r[2]) return true;
-  const d = new Date(); d.setMonth(d.getMonth() - r[2]);
-  return date >= `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-function progData(exId) {
-  const pts = [];
-  for (const { l, e } of idx().byEx.get(exId) || []) {
-    const pt = { date: l.date, text: [e.note ? `（${e.note}）` : '', segsText(e.segs, e)].join(' ').trim() || '（有做）' };
-    FKEYS.forEach(f => pt[f] = maxF(e, f));
-    pts.push(pt);
-  }
-  return pts;
-}
 // 進步圖要比較哪一個數字：有重量比重量，沒有就比次數、秒數、公里、分鐘
 const METRICS = [['w', '公斤'], ['r', '下'], ['sec', '秒'], ['km', 'km'], ['min', '分鐘'], ['trip', '趟']];
-const metricOf = pts => METRICS.find(([f]) => pts.some(p => p[f] != null)) || ['w', '公斤'];
-function vProg() {
+function progModel() {
   const byEx = idx().byEx;
   const used = S.exercises.filter(x => byEx.has(x.id));
+  if (!used.length) return null;
   const hasW = new Set(used.filter(x => byEx.get(x.id).some(({ e }) => maxF(e, 'w') != null)).map(x => x.id));
-  if (!used.length) return '<p class="muted" style="margin-top:20px">還沒有紀錄可以比較。</p>';
   used.sort((a, b) => hasW.has(b.id) - hasW.has(a.id) || a.name.localeCompare(b.name));
-  if (!progEx || !used.find(x => x.id === progEx)) progEx = (used.find(x => x.id === 'squat') || used[0]).id;
-  const pts = progData(progEx), cur = used.find(x => x.id === progEx);
-  const [mf, unit] = metricOf(pts);
+  if (!used.some(x => x.id === progEx)) progEx = (used.find(x => x.id === 'squat') || used[0]).id;
+  const pts = byEx.get(progEx).map(({ l, e }) => {
+    const pt = { date: l.date, text: [e.note ? `（${e.note}）` : '', segsText(e.segs, e)].join(' ').trim() || '（有做）' };
+    for (const f of FKEYS) pt[f] = maxF(e, f);
+    return pt;
+  });
+  const [mf, unit] = METRICS.find(([f]) => pts.some(p => p[f] != null)) || METRICS[0];
+  const months = RANGES.find(r => r[0] === progRange)?.[2];
+  let from = '';
+  if (months) { const d = new Date(); d.setMonth(d.getMonth() - months); from = ymd(d); }
+  return { used, cur: used.find(x => x.id === progEx), pts, mf, unit, shown: pts.filter(p => p.date >= from) };
+}
+function vProg() {
+  const m = progModel();
+  if (!m) return '<p class="muted empty">還沒有紀錄可以比較。</p>';
+  const { used, cur, pts, mf, unit, shown } = m;
   const vals = pts.map(p => p[mf]).filter(v => v != null);
   const best = vals.length ? Math.max(...vals) : null;
   const bestPt = pts.find(p => p[mf] === best);
-  const first = vals[0], last = vals[vals.length - 1];
-  const diff = vals.length > 1 ? last - first : null;
-  const shown = pts.filter(p => inRange(p.date));
-  let h = `<div class="hero"><label class="sel"><span>${esc(cur.name)}</span>${ic('chevD')}<select id="progSel">${used.map(x => `<option value="${x.id}" ${x.id === progEx ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
-    <div class="pr"><b>${best != null ? fmtN(best) : '–'}</b><i>${unit}</i><em>最佳${bestPt ? ' · ' + yDate(bestPt.date) : ''}</em></div>
+  const last = vals[vals.length - 1], diff = vals.length > 1 ? last - vals[0] : null;
+  const isPR = p => best != null && p[mf] === best;
+  const withUnit = v => `${v}<i>${unit}</i>`;
+  return `<div class="hero"><label class="sel"><span>${esc(cur.name)}</span>${ic('chevD')}<select id="progSel">${used.map(x => `<option value="${x.id}" ${x.id === progEx ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <div class="best"><b>${best != null ? fmtN(best) : '–'}</b><i>${unit}</i><em>最佳${bestPt ? ' · ' + yDate(bestPt.date) : ''}</em></div>
     <canvas id="chart"></canvas>
     <div class="tg rng" data-tg="rng">${RANGES.map(([k, t]) => `<button class="${progRange === k ? 'on' : ''}" data-act="progRange" data-r="${k}">${t}</button>`).join('')}</div></div>
-    <div class="mini"><div><small>最近一次${pts.length ? ' · ' + yDate(pts[pts.length - 1].date) : ''}</small><b>${last != null ? `${fmtN(last)}<i>${unit}</i>` : '–'}</b></div>
-    <div><small>總進步 · ${pts.length} 次</small><b class="${diff > 0 ? 'up' : ''}">${diff != null ? `${diff >= 0 ? '+' : ''}${fmtN(diff)}<i>${unit}</i>` : '–'}</b></div></div>`;
-  h += `<div class="sech"><h2>每次的紀錄<small>${shown.length}</small></h2></div><div class="gcard">` + ([...shown].reverse().map(p => `<div class="hrow"><span>${yDate(p.date)}</span><span class="${p[mf] === best && best != null ? 'pr' : ''}">${esc(p.text)}${p[mf] === best && best != null ? '<span class="tag">PR</span>' : ''}</span></div>`).join('') || '<div class="hrow"><span>這段時間沒有紀錄</span></div>') + '</div>';
-  return h;
+    <div class="mini"><div><small>最近一次${pts.length ? ' · ' + yDate(pts[pts.length - 1].date) : ''}</small><b>${last != null ? withUnit(fmtN(last)) : '–'}</b></div>
+    <div><small>總進步 · ${pts.length} 次</small><b class="${diff > 0 ? 'up' : ''}">${diff != null ? withUnit((diff >= 0 ? '+' : '') + fmtN(diff)) : '–'}</b></div></div>`
+    + `<div class="sech"><h2>每次的紀錄<small>${shown.length}</small></h2></div><div class="gcard">`
+    + ([...shown].reverse().map(p => `<div class="hrow"><span>${yDate(p.date)}</span><span class="${isPR(p) ? 'pr' : ''}">${esc(p.text)}${isPR(p) ? '<span class="tag">PR</span>' : ''}</span></div>`).join('') || '<div class="hrow"><span>這段時間沒有紀錄</span></div>')
+    + '</div>';
 }
 function drawChart() {
-  const cv = $('#chart'); if (!cv) return;
-  const pts = progData(progEx).filter(p => inRange(p.date));
-  const [mf] = metricOf(progData(progEx));
-  const data = pts.map(p => ({ d: p.date, v: p[mf] })).filter(p => p.v != null);
+  const cv = $('#chart'), m = progModel(); if (!cv || !m) return;
+  const data = m.shown.map(p => ({ d: p.date, v: p[m.mf] })).filter(p => p.v != null);
   const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
   cv.width = W * dpr; cv.height = H * dpr;
   const c = cv.getContext('2d'); c.scale(dpr, dpr);
   c.font = '11px -apple-system,"PingFang TC","Noto Sans TC",sans-serif';
   if (!data.length) { c.fillStyle = '#6b7487'; c.fillText('這段時間沒有數字可畫圖', 4, 24); return; }
-  const L = 4, R = 30, T = 10, B = 22;
+  const L = 4, R = 30, T = 10, B = 22, n = data.length, last = n - 1;
   let mn = Math.min(...data.map(p => p.v)), mx = Math.max(...data.map(p => p.v));
   if (mn === mx) { mn -= 5; mx += 5; } else { const pd = (mx - mn) * 0.15; mn -= pd; mx += pd; }
   mn = Math.max(0, mn);
-  const x = i => data.length === 1 ? (L + W - R) / 2 : L + (W - L - R) * i / (data.length - 1);
+  const x = i => n === 1 ? (L + W - R) / 2 : L + (W - L - R) * i / last;
   const y = v => T + (H - T - B) * (1 - (v - mn) / (mx - mn));
+  const dot = (i, r) => { c.beginPath(); c.arc(x(i), y(data[i].v), r, 0, Math.PI * 2); };
   // 格線（虛線）和右邊的刻度
   c.strokeStyle = '#e3e8f0'; c.fillStyle = '#9aa3b5'; c.lineWidth = 1; c.setLineDash([2, 4]);
   for (let k = 0; k <= 3; k++) { const v = mn + (mx - mn) * k / 3, yy = y(v); c.beginPath(); c.moveTo(L, yy); c.lineTo(W - R, yy); c.stroke(); c.fillText(fmtN(Math.round(v)), W - R + 6, yy + 4); }
   c.setLineDash([]);
   // 線下面淡淡的填色（純色，不是漸層）
   c.fillStyle = '#e9eff8'; c.beginPath(); c.moveTo(x(0), H - B);
-  data.forEach((p, i) => c.lineTo(x(i), y(p.v))); c.lineTo(x(data.length - 1), H - B); c.closePath(); c.fill();
+  data.forEach((p, i) => c.lineTo(x(i), y(p.v))); c.lineTo(x(last), H - B); c.closePath(); c.fill();
   c.strokeStyle = '#14469f'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.beginPath();
   data.forEach((p, i) => i ? c.lineTo(x(i), y(p.v)) : c.moveTo(x(i), y(p.v))); c.stroke();
-  const step = Math.ceil(data.length / 5); let labEnd = -1;  // 日期標籤不要疊在一起
+  // 點（太多時只畫最後一點）和日期標籤（不要疊在一起）
+  const step = Math.ceil(n / 5); let labEnd = -1;
   data.forEach((p, i) => {
-    if (data.length <= 40 || i === data.length - 1) { c.fillStyle = '#14469f'; c.beginPath(); c.arc(x(i), y(p.v), i === data.length - 1 ? 4.5 : 3, 0, Math.PI * 2); c.fill(); }
-    if (i % step === 0 || i === data.length - 1) { const t = yDate(p.d), tw = c.measureText(t).width, tx = Math.min(Math.max(x(i) - tw / 2, 2), W - R - tw); if (tx > labEnd + 8) { c.fillStyle = '#9aa3b5'; c.fillText(t, tx, H - 5); labEnd = tx + tw; } }
+    if (n <= 40 || i === last) { c.fillStyle = '#14469f'; dot(i, i === last ? 4.5 : 3); c.fill(); }
+    if (i % step === 0 || i === last) {
+      const t = yDate(p.d), tw = c.measureText(t).width, tx = Math.min(Math.max(x(i) - tw / 2, 2), W - R - tw);
+      if (tx > labEnd + 8) { c.fillStyle = '#9aa3b5'; c.fillText(t, tx, H - 5); labEnd = tx + tw; }
+    }
   });
-  const lp = data[data.length - 1]; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x(data.length - 1), y(lp.v), 4.5, 0, Math.PI * 2); c.stroke();
+  c.strokeStyle = '#fff'; c.lineWidth = 2; dot(last, 4.5); c.stroke();
 }
 
-const CAT_IC = { '熱身': 'fire', '核心訓練': 'core', '主訓練': 'dumbbell', '有氧': 'heart', '伸展': 'stretch', '滾筒按摩': 'roll' };
-const libRow = (x, showCat) => `<button class="litem" data-act="editEx" data-id="${x.id}"><span>${x.pinned ? ic('pin', 'pinned') : ''}${esc(x.name)}${showCat ? `<br><small style="float:none;max-width:none">${esc(x.cat)}</small>` : ''}</span><small>${esc(segsSummary(x.segs, x))}</small>${ic('chevR', 'go')}</button>`;
+// ---------- 動作庫 ----------
+const libRow = (x, showCat) => `<button class="litem" data-act="editEx" data-id="${x.id}"><span>${x.pinned ? ic('pin', 'pinned') : ''}${esc(x.name)}${showCat ? `<br><small>${esc(x.cat)}</small>` : ''}</span><small>${esc(segsText(x.segs, x))}</small>${ic('chevR', 'go')}</button>`;
+function vLib() {
+  if (libCat) {
+    const list = pinSort(S.exercises.filter(x => x.cat === libCat));
+    return '<div class="sp"></div>' + (list.length ? `<div class="gcard">${list.map(x => libRow(x)).join('')}</div>` : '<p class="muted">這個分類還沒有動作，按右上角 ＋ 新增</p>');
+  }
+  return `<label class="srch">${ic('search')}<input id="libQ" type="search" placeholder="搜尋動作" value="${esc(libQ)}" autocomplete="off"></label><div id="libRes">${libBody()}</div>`;
+}
+const libBody = () => libQ.trim() ? libResults() : libHome();
 function libResults() {
   const q = libQ.trim().toLowerCase();
   const hit = S.exercises.filter(x => x.name.toLowerCase().includes(q));
   return `<div class="sech"><h2>搜尋結果<small>${hit.length}</small></h2></div>` + (hit.length ? `<div class="gcard">${hit.slice(0, 80).map(x => libRow(x, true)).join('')}</div>` : '<p class="muted">找不到這個動作</p>');
 }
-function vLib() {
-  const cats = [...S.categories]; S.exercises.forEach(x => { if (!cats.includes(x.cat)) cats.push(x.cat); });
-  if (libCat) {
-    const list = pinSort(S.exercises.filter(x => x.cat === libCat));
-    return `<div style="height:14px"></div>` + (list.length ? `<div class="gcard">${list.map(x => libRow(x)).join('')}</div>` : '<p class="muted">這個分類還沒有動作，按右上角 ＋ 新增</p>');
-  }
-  return `<label class="srch">${ic('search')}<input id="libQ" type="search" placeholder="搜尋動作" value="${esc(libQ)}" autocomplete="off"></label><div id="libRes">${libQ.trim() ? libResults() : libHome()}</div>`;
-}
 function libHome() {
-  const cats = [...S.categories]; S.exercises.forEach(x => { if (!cats.includes(x.cat)) cats.push(x.cat); });
   const go = ic('chevR', 'go');
-  return `<div class="sech"><h2>分類</h2><button class="addc" data-act="editCats">編輯</button></div><div class="tiles">${cats.map(c => `<button class="tile" data-act="openCat" data-cat="${esc(c)}"><span class="ti">${ic(CAT_IC[c] || 'list')}</span><span><b>${esc(c)}</b><small>${S.exercises.filter(x => x.cat === c).length} 個動作</small></span></button>`).join('')}</div>
+  const setting = (act, label, sub) => `<button class="litem" data-act="${act}"><span>${label}</span><small>${sub}</small>${go}</button>`;
+  return `<div class="sech"><h2>分類</h2><button class="addc" data-act="editCats">編輯</button></div><div class="tiles">${allCats(S.exercises).map(c => `<button class="tile" data-act="openCat" data-cat="${esc(c)}"><span class="ti">${ic(CAT_IC[c] || 'list')}</span><span><b>${esc(c)}</b><small>${S.exercises.filter(x => x.cat === c).length} 個動作</small></span></button>`).join('')}</div>
     <div class="sech"><h2>設定</h2></div><div class="gcard">
-    <button class="litem" data-act="export"><span>匯出備份</span><small>下載一個備份檔</small>${go}</button>
-    <button class="litem" data-act="importMerge"><span>合併匯入</span><small>加入過去紀錄，不會刪掉現有資料</small>${go}</button>
-    <button class="litem" data-act="import"><span>匯入備份（取代全部）</span><small>換電腦或手機時用</small>${go}</button></div>
+    ${setting('export', '匯出備份', '下載一個備份檔')}
+    ${setting('importMerge', '合併匯入', '加入過去紀錄，不會刪掉現有資料')}
+    ${setting('import', '匯入備份（取代全部）', '換電腦或手機時用')}</div>
     <p class="note-txt">紀錄只存在這支手機的 App 裡。請定期按「匯出備份」，存到「檔案」或 iCloud 雲碟，換手機或 App 被刪掉時才救得回來。</p>`;
 }
+const VIEWS = { today: vToday, hist: vHist, prog: vProg, lib: vLib };
 
-// ---------- 彈出視窗 ----------
-// 打開面板：從下面滑上來、背景慢慢變暗（面板已經開著、只是換內容時不重播動畫）
+// ====================== 從下面拉上來的面板 ======================
+// 打開：從下面滑上來（面板已經開著、只是換內容時不重播動畫，例如在清單裡打勾）
 let closeT = null;
 function modal(html) {
-  const m = $('#modal'), fresh = m.hidden || !!closeT;
-  clearTimeout(closeT); closeT = null; m.classList.remove('out');
-  if (!fresh) m.classList.remove('in');  // 只是換內容（例如在清單裡打勾）：新的面板不能再套到滑上來的動畫
-  m.innerHTML = `<div class="sheet">${html}</div>`; m.hidden = false;
-  if (fresh) { m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); }
+  const fresh = modalEl.hidden || !!closeT;
+  clearTimeout(closeT); closeT = null;
+  modalEl.classList.remove('in', 'out');
+  modalEl.innerHTML = `<div class="sheet">${html}</div>`; modalEl.hidden = false;
+  if (fresh) { void modalEl.offsetWidth; modalEl.classList.add('in'); }
 }
-// 關掉面板：滑下去再藏起來；instant = 直接藏（例如已經用手拖下去了）
+// 關掉：滑下去再藏起來；instant = 直接藏（例如已經用手拖下去了）
 function closeModal(instant) {
-  const m = $('#modal'); pickerCat = null; editorBack = null;
-  const done = () => { closeT = null; m.classList.remove('out', 'in'); m.hidden = true; m.innerHTML = ''; };
+  pickerCat = null; editorBack = null;
+  const done = () => { closeT = null; modalEl.classList.remove('out', 'in'); modalEl.hidden = true; modalEl.innerHTML = ''; };
   clearTimeout(closeT);
-  if (instant === true || m.hidden || !m.querySelector('.sheet') || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
-  m.classList.remove('in'); m.classList.add('out');
+  if (instant === true || modalEl.hidden || !modalEl.querySelector('.sheet') || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  modalEl.classList.remove('in'); modalEl.classList.add('out');
   closeT = setTimeout(done, 240);
 }
+// 「取消」：從「加入動作」清單打開的編輯畫面回到清單，其他直接關掉
+function dismiss(instant) {
+  if (editorBack) openPicker(editorBack); else closeModal(instant);
+  render();
+}
 
-// 置頂的動作排最前面（依置頂的先後），其他維持原本順序
-const pinSort = list => [...list].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (a.pinned || 0) - (b.pinned || 0));
 function openPicker(cat) {
   pickerCat = cat; editorBack = null;
   const list = pinSort(S.exercises.filter(x => x.cat === cat));
-  const nPin = list.filter(x => x.pinned).length;
+  const picked = new Set(S.draft.entries.map(e => e.exId));
+  const pinned = list.filter(x => x.pinned), others = list.filter(x => !x.pinned);
+  const nOn = list.filter(x => picked.has(x.id)).length;
   const item = x => {
-    const on = S.draft.entries.some(e => e.exId === x.id);
-    return `<div class="prow"><button class="pitem ${on ? 'on' : ''}" data-act="pickEx" data-id="${x.id}"><span>${on ? `<b>${ic('check')}</b>` : ''}${esc(x.name)}</span><small>${esc(segsSummary(startSegs(x), x))}</small></button><button class="ib pin ${x.pinned ? 'on' : ''}" data-act="pinEx" data-id="${x.id}" title="${x.pinned ? '取消置頂' : '置頂'}">${ic('pin')}</button><button class="ib" data-act="editExP" data-id="${x.id}" title="編輯這個動作">${ic('pencil')}</button></div>`;
+    const on = picked.has(x.id);
+    return `<div class="prow"><button class="pitem ${on ? 'on' : ''}" data-act="pickEx" data-id="${x.id}"><span>${on ? `<b>${ic('check')}</b>` : ''}${esc(x.name)}</span><small>${esc(segsText(startSegs(x), x))}</small></button><button class="ib pin ${x.pinned ? 'on' : ''}" data-act="pinEx" data-id="${x.id}" title="${x.pinned ? '取消置頂' : '置頂'}">${ic('pin')}</button><button class="ib" data-act="editExP" data-id="${x.id}" title="編輯這個動作">${ic('pencil')}</button></div>`;
   };
-  const nOn = list.filter(x => S.draft.entries.some(e => e.exId === x.id)).length;
   modal(`<h2>加入${esc(cat)}<small>點一下加入，再點一次取消${nOn ? `・已選 ${nOn} 個` : ''}</small></h2>
-  ${nPin ? `<div class="pin-h">置頂</div><div class="plist">${list.slice(0, nPin).map(item).join('')}</div><div class="pin-h">其他</div>` : ''}
-  <div class="plist">${list.slice(nPin).map(item).join('') || (nPin ? '' : '<p class="muted">這個分類還沒有動作。</p>')}</div>
+  ${pinned.length ? `<div class="pin-h">置頂</div><div class="plist">${pinned.map(item).join('')}</div><div class="pin-h">其他</div>` : ''}
+  <div class="plist">${others.map(item).join('') || (pinned.length ? '' : '<p class="muted">這個分類還沒有動作。</p>')}</div>
   <button class="add" data-act="newExP">${ic('plus')}新增${esc(cat)}動作</button>
-  <div class="row" style="margin-top:10px"><button class="primary" data-act="closeModal">完成，回到今天</button></div>`);
+  <div class="row mt"><button class="primary" data-act="closeModal">完成，回到今天</button></div>`);
+}
+// 清單內容變了（打勾、置頂）：重畫，但停在原本捲到的位置
+function refreshPicker() {
+  const st = $('#modal .sheet').scrollTop;
+  openPicker(pickerCat);
+  $('#modal .sheet').scrollTop = st;
 }
 
-// back: 從「加入動作」清單打開時，存檔後回到該清單
+// back：從「加入動作」清單打開時，存檔後回到該清單
 function openExEditor(id, presetCat, back) {
-  const cat0 = presetCat || S.categories[S.categories.length - 1] || '主訓練';
-  const x = id ? S.exercises.find(e => e.id === id) : { name: '', cat: cat0, perSide: false, step: 2.5, segs: [G(null, null, null)] };
-  modalEditor(id, x);
-  editorBack = back || null;
-}
-function modalEditor(id, x) {
+  const x = id ? findEx(id) : { name: '', cat: presetCat || S.categories[S.categories.length - 1] || '主訓練', perSide: false, step: 2.5, segs: [G(null, null, null)] };
   const g = x.segs[0] || G(null, null, null);
-  const cats = [...S.categories]; if (!cats.includes(x.cat)) cats.push(x.cat);
+  const on = Object.fromEntries(FKEYS.map(f => [f, fieldsOf(x)[f] || g[f] != null]));
   modal(`<h2>${id ? '編輯動作' : '新增動作'}</h2>
     <label class="field"><span>名稱</span><input id="fName" value="${esc(x.name)}" placeholder="例如：槓鈴深蹲"></label>
-    <label class="field"><span>分類</span><select id="fCat">${cats.map(c => `<option ${c === x.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+    <label class="field"><span>分類</span><select id="fCat">${allCats([x]).map(c => `<option ${c === x.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
     <div class="field"><span>要記錄的欄位（數字是預設值，可以留空）</span><div class="fgrid">
-      ${FKEYS.map(f => { const on = fieldsOf(x)[f] || g[f] != null; return `<div class="fcell" data-f="${f}" ${on ? '' : 'hidden'}><input type="checkbox" id="fF_${f}" ${on ? 'checked' : ''} hidden><div class="fhead">${FL[f]}<button type="button" class="frm" data-rmf="${f}" title="不記錄${FL[f]}">${ic('x')}</button></div><div class="frow"><input id="fD_${f}" inputmode="decimal" placeholder="–" value="${g[f] ?? ''}"><span class="funit">${{ w: '公斤', s: '組', r: '下', sec: '秒', min: '分鐘', km: '公里', trip: '趟' }[f]}</span></div></div>`; }).join('')}</div>
-      <div class="fadd"><span>加欄位：</span>${FKEYS.map(f => `<button type="button" class="chip" data-addf="${f}" ${fieldsOf(x)[f] || g[f] != null ? 'hidden' : ''}>${FL[f]}</button>`).join('')}</div></div>
+      ${FKEYS.map(f => `<div class="fcell" data-f="${f}" ${on[f] ? '' : 'hidden'}><div class="fhead">${FL[f]}<button type="button" class="frm" data-rmf="${f}" title="不記錄${FL[f]}">${ic('x')}</button></div><div class="frow"><input id="fD_${f}" inputmode="decimal" placeholder="–" value="${g[f] ?? ''}"><span class="funit">${UNIT[f]}</span></div></div>`).join('')}</div>
+      <div class="fadd"><span>加欄位：</span>${FKEYS.map(f => `<button type="button" class="chip" data-addf="${f}" ${on[f] ? 'hidden' : ''}>${FL[f]}</button>`).join('')}</div></div>
     <label class="check"><input type="checkbox" id="fSide" ${x.perSide ? 'checked' : ''}> 次數是「一邊」（例如：死蟲式一邊10下）</label>
     <label class="field"><span>重量每按一下加減（公斤）</span><input id="fStep" inputmode="decimal" value="${x.step ?? 2.5}"></label>
     <label class="field"><span>「加一片」的重量（公斤，留空 = 沒有這個按鈕；文字會直接加進重量）</span><input id="fPlate" inputmode="decimal" placeholder="例如 2" value="${x.plate ?? ''}"></label>
     <div class="row"><button class="primary" data-act="saveEx" data-id="${id || ''}">儲存</button></div>
-    ${id ? `<div class="row" style="margin-top:10px"><button class="sm danger" data-act="delEx" data-id="${id}" style="flex:1;padding:12px">刪除</button></div>` : ''}
-    <div class="row" style="margin-top:10px"><button class="sm" data-act="closeModal" style="flex:1;padding:12px">取消</button></div>`);
+    ${id ? `<div class="row mt"><button class="sm danger" data-act="delEx" data-id="${id}">刪除</button></div>` : ''}
+    <div class="row mt"><button class="sm" data-act="closeModal">取消</button></div>`);
+  editorBack = back || null;
+}
+// 編輯動作的欄位格：按「加欄位」的名稱就多一格，按格子右上角的 × 就拿掉
+const fieldOn = f => !$(`.fcell[data-f="${f}"]`).hidden;
+function toggleField(f, on) {
+  $(`.fcell[data-f="${f}"]`).hidden = !on;
+  $(`[data-addf="${f}"]`).hidden = on;
+  const inp = $('#fD_' + f);
+  if (on) inp.focus(); else inp.value = '';
+}
+function saveExercise(id) {
+  const name = $('#fName').value.trim(); if (!name) return toast('請輸入名稱');
+  const fields = Object.fromEntries(FKEYS.map(f => [f, fieldOn(f)]));
+  const data = { name, cat: $('#fCat').value, perSide: $('#fSide').checked, step: num($('#fStep').value) || 2.5, plate: num($('#fPlate').value), fields };
+  const seg = Object.fromEntries(FKEYS.map(f => [f, fields[f] ? num($('#fD_' + f).value) : null]));  // 拿掉的欄位不留預設值
+  const back = editorBack;
+  if (id) {
+    const x = findEx(id);
+    const defChanged = FKEYS.some(f => ((x.segs[0] || {})[f] ?? null) !== seg[f]);
+    Object.assign(x, data); x.segs = [seg];
+    if (defChanged) x.defAt = Date.now();
+    for (const e of S.draft.entries) {  // 今天已經加入的這個動作也跟著改
+      if (e.exId !== x.id) continue;
+      Object.assign(e, data, { fields: { ...fields } });
+      if (defChanged) e.segs = [clone(seg)];
+      e.segs.forEach(g => { for (const f in fields) if (!fields[f]) g[f] = null; });
+    }
+  } else {
+    const x = { id: uid(), ...data, segs: [seg] };
+    S.exercises.push(x);
+    if (back) S.draft.entries.push(newEntryFrom(x));  // 從「加入」清單新增的，直接加進今天
+    else if (tab === 'lib') libCat = x.cat;          // 新增後打開那個分類，馬上看得到
+  }
+  save(); toast('已儲存');
+  if (back) { openPicker(S.categories.includes(back) ? back : data.cat); render(); return; }
+  closeModal(); render();
+}
+function openCatsEditor() {
+  modal(`<h2>編輯分類（一行一個，順序就是文字裡的順序）</h2>
+    <label class="field"><textarea id="fCats" rows="6">${esc(S.categories.join('\n'))}</textarea></label>
+    <div class="row"><button class="primary" data-act="saveCats">儲存分類</button></div>
+    <div class="row mt"><button class="sm" data-act="closeModal">取消</button></div>`);
 }
 
-// ---------- 工具 ----------
+// ====================== 其他工具 ======================
 let toastT;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1800); }
 async function copy(t) {
-  try { await navigator.clipboard.writeText(t); toast('已複製，可以貼給教練了'); }
-  catch (e) {
+  const OK = '已複製，可以貼給教練了';
+  try { await navigator.clipboard.writeText(t); toast(OK); }
+  catch (e) {  // 舊的瀏覽器：用隱藏的文字框複製
     const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
     const ok = document.execCommand('copy'); ta.remove();
-    toast(ok ? '已複製，可以貼給教練了' : '複製失敗，請長按文字手動複製');
+    toast(ok ? OK : '複製失敗，請長按文字手動複製');
   }
 }
-const newEntryFrom = x => ({ id: uid(), exId: x.id, name: x.name, cat: x.cat, perSide: x.perSide, step: x.step || 2.5, plate: x.plate || null, fields: { ...fieldsOf(x) }, segs: startSegs(x) });
-const findEntry = id => S.draft.entries.find(e => e.id === id);
-const findLog = id => S.logs.find(l => l.id === id);
-
 function loadToDraft(entries, date, who) {
   if (S.draft.entries.length && !confirm('「今天」頁面已經有內容，要取代掉嗎？')) return false;
   S.draft = { date, who: who || '自己', entries: clone(entries).map(e => ({ ...e, id: uid() })) };
   save(); tab = 'today'; render(); window.scrollTo(0, 0); return true;
 }
+function saveDraft() {
+  const d = S.draft;
+  if (!d.entries.length) return toast('還沒有加入動作');
+  const log = { date: d.date, who: d.who, savedAt: Date.now(), entries: clone(d.entries) };
+  const old = S.logs.find(l => l.date === d.date);
+  if (old) { if (!confirm(`${shortDate(d.date)} 已經有紀錄了，要覆蓋嗎？`)) return; Object.assign(old, log); }
+  else S.logs.push({ id: uid(), ...log });
+  save(); toast(`已存到 ${shortDate(d.date)} 的紀錄`); render();
+}
 
+// 備份：iPhone 用分享選單存到「檔案」；不支援的瀏覽器直接下載
 async function exportData() {
   const name = `練習紀錄備份-${todayStr()}.json`;
   const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
@@ -909,36 +936,92 @@ async function exportData() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
+let importMode = 'replace';
+// 合併匯入：動作用名稱對應（忽略空白、大小寫），App 裡同一天已經有紀錄的就跳過
+function mergeImport(d) {
+  const key = n => String(n).replace(/\s+/g, '').toLowerCase();
+  const have = new Set(S.logs.map(l => l.date));
+  const newLogs = d.logs.filter(l => !have.has(l.date));
+  if (!confirm(`要加入 ${newLogs.length} 天的紀錄嗎？（${d.logs.length - newLogs.length} 天 App 裡已經有紀錄，會跳過）`)) return;
+  for (const c of d.categories || []) if (!S.categories.includes(c)) S.categories.push(c);
+  const idMap = new Map();  // 備份裡的動作 id → App 裡的動作
+  let newEx = 0;
+  for (const x of d.exercises) {
+    let local = S.exercises.find(e => key(e.name) === key(x.name));
+    if (!local) { local = { ...clone(x), id: uid() }; S.exercises.push(local); newEx++; }
+    else {
+      local.fields = { ...fieldsOf(local) };
+      for (const f in x.fields || {}) if (x.fields[f]) local.fields[f] = true;
+      if (x.plate && !local.plate) local.plate = x.plate;
+    }
+    idMap.set(x.id, local);
+  }
+  for (const l of newLogs) {
+    S.logs.push({ id: uid(), date: l.date, who: l.who, savedAt: Date.parse(l.date), entries: l.entries.map(e => {
+      const x = idMap.get(e.exId);
+      return { ...clone(e), id: uid(), exId: x ? x.id : e.exId, plate: x ? x.plate || null : e.plate, fields: x ? { ...fieldsOf(x) } : undefined };
+    }) });
+  }
+  save(); render(); toast(`已加入 ${newLogs.length} 天紀錄、${newEx} 個新動作`);
+}
+$('#importFile').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.exercises) || !Array.isArray(d.logs)) throw new Error();
+    if (importMode === 'merge') return mergeImport(d);
+    if (!confirm(`匯入備份會取代目前所有資料（備份裡有 ${d.logs.length} 天紀錄），確定嗎？`)) return;
+    d.categories ||= [...DEFAULT_CATS]; d.draft ||= newDraft();
+    S = d; flush(); location.reload();
+  } catch (e) { toast('這不是有效的備份檔'); }
+});
 
-// ---------- 事件 ----------
-$('#tabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; tab = b.dataset.tab; histLimit = 60; libCat = null; edit = null; render(); window.scrollTo(0, 0); });
+// ====================== 點按 ======================
+$('#tabs').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  tab = b.dataset.tab; histLimit = 60; libCat = null; edit = null;
+  render(); window.scrollTo(0, 0);
+});
 
-$('#app').addEventListener('click', ev => {
+app.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b) return;
-  const act = b.dataset.act;
+  const act = b.dataset.act, ents = S.draft.entries;
   const card = b.closest('[data-eid]'), e = card && findEntry(card.dataset.eid);
   const segEl = b.closest('[data-si]'), si = segEl ? +segEl.dataset.si : -1;
   const lcard = b.closest('[data-lid]'), log = lcard && findLog(lcard.dataset.lid);
-  const ents = S.draft.entries;
+  const renderTop = () => { render(); window.scrollTo(0, 0); };
   switch (act) {
-    case 'pick': openPicker(b.dataset.cat); return;
+    // 只換畫面，不改資料
+    case 'pick': return openPicker(b.dataset.cat);
+    case 'menu': return entryMenu(e);
+    case 'todayMenu': return todayMenu();
     case 'editNum': {  // 點大數字：下面出現 ＋／−；再點一次同一個數字就收起來
       const f = b.dataset.f, same = edit && edit.eid === e.id && edit.si === si && edit.f === f;
       edit = same ? null : { eid: e.id, si, f };
-      render(); return;
+      return render();
     }
-    case 'closeEdit': edit = null; render(); return;
-    case 'menu': entryMenu(e); return;
-    case 'todayMenu': todayMenu(); return;
-    case 'openCat': libCat = b.dataset.cat; render(); window.scrollTo(0, 0); return;
-    case 'libBack': libCat = null; render(); window.scrollTo(0, 0); return;
-    case 'progRange': progRange = b.dataset.r; render(); return;
+    case 'closeEdit': edit = null; return render();
+    case 'openCat': libCat = b.dataset.cat; return renderTop();
+    case 'libBack': libCat = null; return renderTop();
+    case 'progRange': progRange = b.dataset.r; return render();
+    case 'moreHist': histLimit += 60; return render();
+    case 'toggleLog': { const id = lcard.dataset.lid; openLogs.has(id) ? openLogs.delete(id) : openLogs.add(id); return render(); }
+    case 'editEx': return openExEditor(b.dataset.id);
+    case 'newEx': return openExEditor(null, b.dataset.cat);
+    case 'editCats': return openCatsEditor();
+    case 'export': exportData(); return;
+    case 'import': case 'importMerge': importMode = act === 'import' ? 'replace' : 'merge'; $('#importFile').click(); return;
+    case 'copyDraft': if (!ents.length) return toast('還沒有加入動作'); copy(dayText(S.draft.date, ents)); return;
+    case 'saveDraft': return saveDraft();
+    case 'copyLog': copy(dayText(log.date, log.entries)); return;
+    case 'redoLog': loadToDraft(log.entries, todayStr(), '自己'); return;
+    case 'editLog': if (loadToDraft(log.entries, log.date, log.who)) toast('改完按「存檔」會覆蓋那天'); return;
+    // 改資料：改完存檔、重畫
     case 'inc': {
-      const g = e.segs[si], f = b.dataset.f, d = +b.dataset.d, step = f === 'w' ? (e.step || 2.5) : STEP[f];
-      let v = g[f];
-      if (v == null) { if (d > 0) v = step; }
-      else { v = Math.round((v + d * step) * 100) / 100; if (v <= 0) v = null; }
-      g[f] = v; break;
+      const g = e.segs[si], f = b.dataset.f, d = +b.dataset.d, step = stepOf(e, f);
+      if (g[f] == null) { if (d > 0) g[f] = step; }
+      else { const v = r2(g[f] + d * step); g[f] = v > 0 ? v : null; }
+      break;
     }
     case 'plate': e.segs[si].p = !e.segs[si].p; break;
     case 'drop': e.segs[si].d = !e.segs[si].d; break;
@@ -946,49 +1029,83 @@ $('#app').addEventListener('click', ev => {
     case 'delSeg': e.segs.splice(si, 1); edit = null; break;
     case 'del': ents.splice(ents.indexOf(e), 1); if (edit && edit.eid === e.id) edit = null; break;  // 卡片右上角的紅色垃圾桶：直接移除
     case 'setWho': S.draft.who = b.dataset.who; break;
-    case 'copyDraft': if (!ents.length) return toast('還沒有加入動作'); copy(dayText(S.draft.date, ents)); return;
-    case 'saveDraft': {
-      if (!ents.length) return toast('還沒有加入動作');
-      const ex = S.logs.find(l => l.date === S.draft.date);
-      if (ex) { if (!confirm(`${shortDate(S.draft.date)} 已經有紀錄了，要覆蓋嗎？`)) return; Object.assign(ex, { entries: clone(ents), who: S.draft.who, imp: false, savedAt: Date.now() }); }
-      else S.logs.push({ id: uid(), date: S.draft.date, who: S.draft.who, imp: false, savedAt: Date.now(), entries: clone(ents) });
-      save(); toast(`已存到 ${shortDate(S.draft.date)} 的紀錄`); render(); return;
-    }
-    case 'copyLog': copy(dayText(log.date, log.entries)); return;
-    case 'redoLog': loadToDraft(log.entries, todayStr(), '自己'); return;
-    case 'editLog': if (loadToDraft(log.entries, log.date, log.who)) toast('改完按「存檔」會覆蓋那天'); return;
-    case 'delLog': if (confirm(`刪除 ${shortDate(log.date)} 的紀錄？`)) S.logs.splice(S.logs.indexOf(log), 1); break;
-    case 'editEx': openExEditor(b.dataset.id); return;
-    case 'newEx': openExEditor(null, b.dataset.cat); return;
-    case 'editCats':
-      modal(`<h2>編輯分類（一行一個，順序就是文字裡的順序）</h2>
-        <label class="field"><textarea id="fCats" rows="6">${esc(S.categories.join('\n'))}</textarea></label>
-        <div class="row"><button class="primary" data-act="saveCats">儲存分類</button></div>
-        <div class="row" style="margin-top:10px"><button class="sm" data-act="closeModal" style="flex:1;padding:12px">取消</button></div>`);
-      return;
-    case 'export': exportData(); return;
-    case 'moreHist': histLimit += 60; render(); return;
-    case 'toggleLog': { const id = lcard.dataset.lid; openLogs.has(id) ? openLogs.delete(id) : openLogs.add(id); render(); return; }
-    case 'import': importMode = 'replace'; $('#importFile').click(); return;
-    case 'importMerge': importMode = 'merge'; $('#importFile').click(); return;
+    case 'delLog': if (!confirm(`刪除 ${shortDate(log.date)} 的紀錄？`)) return; S.logs.splice(S.logs.indexOf(log), 1); break;
     default: return;
   }
   save(); render();
 });
 
-// ---------- 彈出面板：按住上面的橫槓（或面板捲到最上面時任何地方）往下拖就關掉，跟 iPhone 一樣 ----------
+app.addEventListener('input', ev => {
+  if (ev.target.id !== 'libQ') return;
+  libQ = ev.target.value;
+  $('#libRes').innerHTML = libBody();  // 只換結果，搜尋欄不重畫（鍵盤才不會收起來）
+});
+app.addEventListener('change', ev => {
+  const t = ev.target, card = t.closest('[data-eid]');
+  if (t.id === 'draftDate') S.draft.date = t.value || todayStr();
+  else if (t.id === 'progSel') progEx = t.value;
+  else if (t.dataset.note) findEntry(card.dataset.eid).note = t.value.trim();
+  else if (t.dataset.f) findEntry(card.dataset.eid).segs[+t.closest('[data-si]').dataset.si][t.dataset.f] = num(t.value);
+  else return;
+  save(); render();
+});
+
+modalEl.addEventListener('click', ev => {
+  if (ev.target === modalEl) return closeModal();  // 點面板外面的暗色
+  const fb = ev.target.closest('[data-addf],[data-rmf]');
+  if (fb) return toggleField(fb.dataset.addf || fb.dataset.rmf, 'addf' in fb.dataset);
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act.startsWith('m_')) {  // 動作卡片的「⋯」選單
+    const e = findEntry(b.closest('[data-meid]').dataset.meid);
+    if (act === 'm_edit') return openExEditor(e.exId);
+    if (act === 'm_note') e.noteOpen = true;
+    if (act === 'm_link') e.ssNext = !e.ssNext;
+    closeModal(); save(); render();
+    if (act === 'm_note') $(`[data-eid="${e.id}"] [data-note]`)?.focus();
+    return;
+  }
+  switch (act) {
+    case 'closeModal': return dismiss();
+    case 't_preview': closeModal(); $('#todayText').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
+    case 't_clear':
+      if (S.draft.entries.length && !confirm('清空今天的內容？')) return;
+      S.draft = newDraft(); edit = null;
+      closeModal(); save(); render(); return;
+    case 'pickEx': {  // 點一下加入，再點一次取消
+      const ents = S.draft.entries, i = ents.findIndex(e => e.exId === id);
+      if (i >= 0) ents.splice(i, 1); else ents.push(newEntryFrom(findEx(id)));
+      save(); refreshPicker(); render(); return;
+    }
+    case 'pinEx': {
+      const x = findEx(id);
+      x.pinned = x.pinned ? null : Date.now();
+      save(); refreshPicker(); toast(x.pinned ? '已置頂' : '已取消置頂'); return;
+    }
+    case 'editExP': return openExEditor(id, null, pickerCat);
+    case 'newExP': return openExEditor(null, pickerCat, pickerCat);
+    case 'saveEx': return saveExercise(id);
+    case 'delEx':
+      if (!confirm('刪除這個動作？（過去的紀錄會保留）')) return;
+      S.exercises = S.exercises.filter(x => x.id !== id);
+      S.draft.entries = S.draft.entries.filter(e => e.exId !== id);
+      save(); dismiss(); return;
+    case 'saveCats': {
+      const cats = [...new Set($('#fCats').value.split('\n').map(s => s.trim()).filter(Boolean))];
+      if (!cats.length) return toast('至少要一個分類');
+      S.categories = cats; save(); closeModal(); render(); return;
+    }
+  }
+});
+
+// ---------- 面板往下拖就關掉（跟 iPhone 一樣）：按住上面的橫槓，或面板捲到最上面時任何地方 ----------
 let sd = null;
-function sheetCancel() {  // 跟按「取消」一樣：從「加入動作」打開的編輯畫面會回到清單
-  if (editorBack) { openPicker(editorBack); render(); return; }
-  closeModal(true); render();  // 已經拖下去了，不用再播一次關掉的動畫
-}
 function sdStart(y, fromTop) {
   const sh = $('#modal .sheet'); if (!sh) return;
   if (!fromTop && sh.scrollTop > 0) return;  // 面板捲到下面時，往下滑是捲動，不是關掉
   sd = { sh, y0: y, dy: 0, v: 0, active: fromTop, last: [y, Date.now()] };
 }
 function sdMove(y, ev) {
-  if (!sd) return;
   const dy = y - sd.y0;
   if (!sd.active) {
     if (dy > 6 && sd.sh.scrollTop <= 0) sd.active = true;
@@ -998,7 +1115,7 @@ function sdMove(y, ev) {
   const now = Date.now();
   sd.v = (y - sd.last[0]) / Math.max(1, now - sd.last[1]); sd.last = [y, now];
   sd.dy = Math.max(0, dy);
-  sd.sh.style.transition = 'none'; sd.sh.style.transform = `translateY(${sd.dy}px)`;  // 背景暗色不跟著變淡（狀態列跟不上，顏色會不一致）
+  sd.sh.style.transition = 'none'; sd.sh.style.transform = `translateY(${sd.dy}px)`;  // 背景暗色不跟著變淡（狀態列跟不上）
 }
 function sdEnd() {
   if (!sd) return;
@@ -1006,22 +1123,19 @@ function sdEnd() {
   if (!active) return;
   if (dy > Math.min(120, sh.offsetHeight * 0.25) || (v > 0.5 && dy > 24)) {  // 拖得夠遠、或往下甩 → 關掉
     sh.style.transition = 'transform .22s ease-in'; sh.style.transform = 'translateY(105%)';
-    setTimeout(sheetCancel, 230);
+    setTimeout(() => dismiss(true), 230);  // 已經拖下去了，不用再播一次關掉的動畫
   } else {  // 不夠遠 → 彈回原位
     sh.style.transition = 'transform .3s cubic-bezier(.32,.72,0,1)'; sh.style.transform = '';
   }
 }
-{
-  const m = $('#modal');
-  m.addEventListener('touchstart', ev => {
-    const sh = ev.target.closest('.sheet'); if (!sh || ev.touches.length > 1 || ev.target.closest('input,textarea,select')) return;
-    const y = ev.touches[0].clientY;
-    sdStart(y, y - sh.getBoundingClientRect().top < 44);  // 最上面 44px（橫槓那一帶）一按就能拖
-  }, { passive: true });
-  m.addEventListener('touchmove', ev => { if (sd) sdMove(ev.touches[0].clientY, ev); }, { passive: false });
-  m.addEventListener('touchend', sdEnd);
-  m.addEventListener('touchcancel', sdEnd);
-}
+modalEl.addEventListener('touchstart', ev => {
+  const sh = ev.target.closest('.sheet'); if (!sh || ev.touches.length > 1 || ev.target.closest('input,textarea,select')) return;
+  const y = ev.touches[0].clientY;
+  sdStart(y, y - sh.getBoundingClientRect().top < 44);  // 最上面 44px（橫槓那一帶）一按就能拖
+}, { passive: true });
+modalEl.addEventListener('touchmove', ev => { if (sd) sdMove(ev.touches[0].clientY, ev); }, { passive: false });
+modalEl.addEventListener('touchend', sdEnd);
+modalEl.addEventListener('touchcancel', sdEnd);
 
 // ---------- 拖曳排序（今天頁，同一個分類裡上下拖） ----------
 // 按住左邊的把手馬上拿起來；或在卡片空白處長按 0.35 秒拿起來。拿起來的卡片跟著手指走，放開就落到空格的位置。
@@ -1035,7 +1149,6 @@ function lift(card, pointerId, y, target) {
   card.classList.add('lifted');
   Object.assign(card.style, { left: (r.left - 12) + 'px', width: (r.width + 24) + 'px', top: r.top + 'px' });
   try { (target || card).setPointerCapture(pointerId); } catch (e) {}
-  document.body.classList.add('dragmode');
   drag = { card, sec, slot, id: pointerId, y, offset: y - r.top, scroll: 0 };
   const tick = () => {  // 拖到畫面上下邊緣時自動捲動
     if (!drag) return;
@@ -1048,13 +1161,11 @@ function place() {
   const { card, sec, slot, y } = drag;
   card.style.top = (y - drag.offset) + 'px';
   const others = [...sec.querySelectorAll(':scope > [data-eid]')].filter(c => c !== card);
-  let before = null;
-  for (const c of others) { const r = c.getBoundingClientRect(); if (y < r.top + r.height / 2) { before = c; break; } }
-  const target = before || sec.querySelector(':scope > .add');
-  if (slot.nextElementSibling === target) return;
+  const before = others.find(c => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
+  if (slot.nextElementSibling === before) return;
   // 其他卡片滑開讓位（先記住原本位置，移動空格後再從原位置滑到新位置）
   const old = new Map(others.map(c => [c, c.getBoundingClientRect().top]));
-  sec.insertBefore(slot, target);
+  sec.insertBefore(slot, before);
   for (const c of others) {
     const dy = old.get(c) - c.getBoundingClientRect().top;
     if (!dy) continue;
@@ -1063,24 +1174,22 @@ function place() {
   }
 }
 function endDrag() {
-  if (!drag) return;
   const { card, sec, slot } = drag;
   cancelAnimationFrame(drag.raf);
   drag = null; dragEndedAt = Date.now();
-  document.body.classList.remove('dragmode');
   // 先依空格的位置重排資料並存檔（其他分類不動）
-  const ids = [...sec.children].filter(c => c === slot || (c.dataset && c.dataset.eid && c !== card)).map(c => c === slot ? card.dataset.eid : c.dataset.eid);
-  const ents = S.draft.entries, slots = [];
-  ents.forEach((e, i) => { if (ids.includes(e.id)) slots.push(i); });
-  const before = ents.map(e => e.id).join();
-  const sorted = ids.map(id => ents.find(e => e.id === id));
-  slots.forEach((pos, k) => { ents[pos] = sorted[k]; });
+  const ids = [...sec.children].filter(c => c === slot || (c.dataset.eid && c !== card)).map(c => c === slot ? card.dataset.eid : c.dataset.eid);
+  const ents = S.draft.entries, before = ents.map(e => e.id).join();
+  const pos = [];
+  ents.forEach((e, i) => { if (ids.includes(e.id)) pos.push(i); });
+  const sorted = ids.map(findEntry);
+  pos.forEach((p, k) => { ents[p] = sorted[k]; });
   if (ents.map(e => e.id).join() !== before) save();
   // 再讓卡片滑進空格裡
   card.classList.add('landing'); card.style.top = slot.getBoundingClientRect().top + 'px';
   setTimeout(render, 190);
 }
-$('#app').addEventListener('pointerdown', ev => {
+app.addEventListener('pointerdown', ev => {
   if (drag || press || tab !== 'today') return;
   const card = ev.target.closest('[data-eid]'); if (!card) return;
   const g = ev.target.closest('[data-drag]');
@@ -1095,180 +1204,29 @@ document.addEventListener('pointermove', ev => {
   if (!drag || ev.pointerId !== drag.id) return;
   ev.preventDefault();
   drag.y = ev.clientY;
-  const bottom = window.innerHeight - (document.querySelector('.mbar') && getComputedStyle(document.querySelector('.mbar')).display !== 'none' ? 170 : 100);
-  drag.scroll = ev.clientY < 90 ? -8 : ev.clientY > bottom ? 8 : 0;
+  drag.scroll = ev.clientY < 90 ? -8 : ev.clientY > innerHeight - 170 ? 8 : 0;  // 下面 170px 是分頁列和複製按鈕
   place();
 });
-const stopPress = ev => { if (press && ev.pointerId === press.id) { clearTimeout(press.timer); press = null; } };
-document.addEventListener('pointerup', ev => { stopPress(ev); if (drag && ev.pointerId === drag.id) endDrag(); });
-document.addEventListener('pointercancel', ev => { stopPress(ev); if (drag && ev.pointerId === drag.id) endDrag(); });
+const pointerEnd = ev => {
+  if (press && ev.pointerId === press.id) { clearTimeout(press.timer); press = null; }
+  if (drag && ev.pointerId === drag.id) endDrag();
+};
+document.addEventListener('pointerup', pointerEnd);
+document.addEventListener('pointercancel', pointerEnd);
 // 拿起來之後不要讓畫面跟著捲；放開時不要誤觸卡片上的按鈕
 document.addEventListener('touchmove', ev => { if (drag) ev.preventDefault(); }, { passive: false });
-$('#app').addEventListener('click', ev => { if (Date.now() - dragEndedAt < 300) { dragEndedAt = 0; ev.stopPropagation(); ev.preventDefault(); } }, true);  // 只擋掉放開那一下
+app.addEventListener('click', ev => { if (Date.now() - dragEndedAt < 300) { dragEndedAt = 0; ev.stopPropagation(); ev.preventDefault(); } }, true);  // 只擋掉放開那一下
 
-$('#app').addEventListener('input', ev => {
-  if (ev.target.id !== 'libQ') return;
-  libQ = ev.target.value;
-  $('#libRes').innerHTML = libQ.trim() ? libResults() : libHome();
-});
-$('#app').addEventListener('change', ev => {
-  const t = ev.target;
-  if (t.id === 'draftDate') { S.draft.date = t.value || todayStr(); }
-  else if (t.id === 'progSel') { progEx = t.value; }
-  else if (t.dataset.note) { findEntry(t.closest('[data-eid]').dataset.eid).note = t.value.trim(); }
-  else if (t.dataset.f) {
-    const e = findEntry(t.closest('[data-eid]').dataset.eid), si = +t.closest('[data-si]').dataset.si;
-    e.segs[si][t.dataset.f] = num(t.value);
-  } else return;
-  save(); render();
-});
-
-// 編輯動作：要記錄的欄位。按「加欄位」的名稱就多一格，按格子右上角的 × 就拿掉
-$('#modal').addEventListener('click', ev => {
-  const add = ev.target.closest('[data-addf]'), rm = ev.target.closest('[data-rmf]');
-  if (!add && !rm) return;
-  const f = (add || rm).dataset.addf || (add || rm).dataset.rmf, on = !!add;
-  $('#fF_' + f).checked = on;
-  $(`.fcell[data-f="${f}"]`).hidden = !on;
-  $(`[data-addf="${f}"]`).hidden = on;
-  if (on) $('#fD_' + f).focus(); else $('#fD_' + f).value = '';
-  ev.stopPropagation();
-});
-$('#modal').addEventListener('click', ev => {
-  if (ev.target.id === 'modal') return closeModal();
-  const b = ev.target.closest('[data-act]'); if (!b) return;
-  const act = b.dataset.act;
-  if (act === 'closeModal') { if (editorBack) { openPicker(editorBack); render(); return; } closeModal(); render(); return; }
-  if (act === 'editExP') { openExEditor(b.dataset.id, null, pickerCat); return; }
-  if (act.startsWith('m_')) {  // 動作卡片右上角「⋯」選單
-    const e = findEntry(b.closest('[data-meid]').dataset.meid);
-    if (act === 'm_edit') { openExEditor(e.exId); return; }
-    if (act === 'm_note') e.noteOpen = true;
-    if (act === 'm_link') e.ssNext = !e.ssNext;
-    closeModal(); save(); render();
-    if (act === 'm_note') { const inp = document.querySelector(`[data-eid="${e.id}"] [data-note]`); if (inp) inp.focus(); }
-    return;
-  }
-  if (act === 't_preview') { closeModal(); $('.today-side').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  if (act === 't_clear') {
-    if (S.draft.entries.length && !confirm('清空今天的內容？')) return;
-    S.draft = { date: todayStr(), who: '自己', entries: [] }; edit = null;
-    closeModal(); save(); render(); return;
-  }
-  if (act === 'pinEx') {
-    const x = S.exercises.find(e => e.id === b.dataset.id);
-    x.pinned = x.pinned ? null : Date.now();
-    save(); const st = $('#modal .sheet').scrollTop; openPicker(pickerCat); $('#modal .sheet').scrollTop = st;
-    toast(x.pinned ? '已置頂' : '已取消置頂'); return;
-  }
-  if (act === 'newExP') { openExEditor(null, pickerCat, pickerCat); return; }
-  if (act === 'pickEx') {
-    const x = S.exercises.find(e => e.id === b.dataset.id);
-    const ents = S.draft.entries, i = ents.findIndex(e => e.exId === x.id);
-    if (i >= 0) ents.splice(i, 1); else ents.push(newEntryFrom(x));
-    save(); const st = $('#modal .sheet').scrollTop; openPicker(pickerCat); $('#modal .sheet').scrollTop = st; render(); return;
-  }
-  if (act === 'saveEx') {
-    const name = $('#fName').value.trim(); if (!name) return toast('請輸入名稱');
-    const data = { name, cat: $('#fCat').value, perSide: $('#fSide').checked, step: num($('#fStep').value) || 2.5, plate: num($('#fPlate').value), fields: Object.fromEntries(FKEYS.map(f => [f, $('#fF_' + f).checked])) };
-    const seg = Object.fromEntries(FKEYS.map(f => [f, $('#fF_' + f).checked ? num($('#fD_' + f).value) : null]));  // 沒打勾的欄位不留預設值
-    const back = editorBack;
-    if (b.dataset.id) {
-      const x = S.exercises.find(e => e.id === b.dataset.id);
-      const defChanged = FKEYS.some(f => ((x.segs[0] || {})[f] ?? null) !== seg[f]);
-      Object.assign(x, data); x.segs = [seg];
-      if (defChanged) x.defAt = Date.now();
-      S.draft.entries.forEach(e => {
-        if (e.exId !== x.id) return;
-        Object.assign(e, data, { fields: { ...data.fields } });
-        if (defChanged) e.segs = [clone(seg)]; // 改了預設值 → 今天的也直接套用
-        e.segs.forEach(g => { for (const f in data.fields) if (!data.fields[f]) g[f] = null; });
-      });
-    } else {
-      const x = { id: uid(), ...data, segs: [seg] };
-      S.exercises.push(x); if (tab === 'lib' && !back) libCat = x.cat;  // 新增後打開那個分類，馬上看得到
-      if (back) S.draft.entries.push(newEntryFrom(x)); // 從「加入」清單新增的，直接加進今天
-    }
-    save(); toast('已儲存');
-    if (back) { openPicker(S.categories.includes(back) ? back : data.cat); render(); return; }
-    closeModal(); render(); return;
-  }
-  if (act === 'delEx') {
-    if (!confirm('刪除這個動作？（過去的紀錄會保留）')) return;
-    S.exercises = S.exercises.filter(e => e.id !== b.dataset.id);
-    S.draft.entries = S.draft.entries.filter(e => e.exId !== b.dataset.id);
-    save();
-    if (editorBack) { openPicker(editorBack); render(); return; }
-    closeModal(); render(); return;
-  }
-  if (act === 'saveCats') {
-    const cats = [...new Set($('#fCats').value.split('\n').map(s => s.trim()).filter(Boolean))];
-    if (!cats.length) return toast('至少要一個分類');
-    S.categories = cats; save(); closeModal(); render(); return;
-  }
-});
-
-let importMode = 'replace';
-// 合併匯入：動作用名稱對應（忽略空白、大小寫），同一天已經有紀錄的就跳過
-function mergeImport(d) {
-  const key = n => String(n).replace(/\s+/g, '').toLowerCase();
-  // replaceImported：先拿掉之前匯入的紀錄（有標記教練課／自己練的），自己在 App 裡記的不動
-  const oldImported = d.replaceImported ? S.logs.filter(l => l.imp).length : 0;
-  const have = new Set(S.logs.filter(l => !(d.replaceImported && l.imp)).map(l => l.date));
-  const newLogs = d.logs.filter(l => !have.has(l.date));
-  if (!confirm((oldImported ? `會先移除之前匯入的 ${oldImported} 天，` : '') + `要加入 ${newLogs.length} 天的紀錄嗎？（${d.logs.length - newLogs.length} 天 App 裡已經有紀錄，會跳過）`)) return;
-  if (d.replaceImported) {
-    S.logs = S.logs.filter(l => !l.imp);
-    const used = new Set([...S.logs, S.draft].flatMap(l => l.entries.map(e => e.exId)));
-    const old = new Set((d.oldNames || []).map(key)), keep = new Set(d.exercises.map(x => key(x.name)));
-    S.exercises = S.exercises.filter(x => used.has(x.id) || !old.has(key(x.name)) || keep.has(key(x.name)));
-  }
-  (d.categories || []).forEach(c => { if (!S.categories.includes(c)) S.categories.push(c); });
-  const idMap = {};
-  let newEx = 0;
-  for (const x of d.exercises) {
-    let local = S.exercises.find(e => key(e.name) === key(x.name));
-    if (!local) { local = { ...clone(x), id: uid() }; S.exercises.push(local); newEx++; }
-    else {
-      local.fields = { ...fieldsOf(local) }; for (const f in x.fields || {}) if (x.fields[f]) local.fields[f] = true;
-      if (x.plate && !local.plate) local.plate = x.plate;
-    }
-    idMap[x.id] = local;
-  }
-  for (const l of newLogs) {
-    S.logs.push({ id: uid(), date: l.date, who: l.who, imp: true, savedAt: Date.parse(l.date), entries: l.entries.map(e => {
-      const x = idMap[e.exId];
-      return { ...clone(e), id: uid(), exId: x ? x.id : e.exId, plate: x ? x.plate || null : e.plate, fields: x ? { ...fieldsOf(x) } : undefined };
-    }) });
-  }
-  save(); render(); toast(`已加入 ${newLogs.length} 天紀錄、${newEx} 個新動作`);
-}
-$('#importFile').addEventListener('change', async ev => {
-  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
-  try {
-    const d = JSON.parse(await f.text());
-    if (!Array.isArray(d.exercises) || !Array.isArray(d.logs)) throw new Error();
-    if (importMode === 'merge') return mergeImport(d);
-    if (!confirm(`匯入備份會取代目前所有資料（備份裡有 ${d.logs.length} 天紀錄），確定嗎？`)) return;
-    d.categories ||= ['熱身', '核心訓練', '主訓練']; d.draft ||= { date: todayStr(), entries: [] };
-    S = d; flush(); location.reload();
-  } catch (e) { toast('這不是有效的備份檔'); }
-});
-
-// 紀錄／進步／動作庫頁首上面那行藍色小字（今天頁的頁首在 pageHead 裡另外畫）
-function hdrMeta() {
-  const logs = idx().sorted, last = logs[logs.length - 1];
-  if (tab === 'hist') return logs.length ? [`共 ${logs.length} 天`, `最近一次 ${longDate(last.date)}`] : ['還沒有紀錄'];
-  if (tab === 'prog') return [`${idx().byEx.size} 個動作有紀錄`];
-  return [`${S.exercises.length} 個動作`, `${S.categories.length} 個分類`];
-}
+// ====================== 開始 ======================
+$('#tabs').innerHTML = [['today', 'dumbbell', '今天'], ['hist', 'calendar', '紀錄'], ['prog', 'chart', '進步'], ['lib', 'list', '動作庫']]
+  .map(([t, i, l]) => `<button data-tab="${t}"><span class="pill">${ic(i)}<span>${l}</span></span></button>`).join('') + '<span class="navi"></span>';
 render();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
-// ---------- 自動換新版 ----------
-// 每次上傳新版都會改 version.json。網站打開、切回來、每 30 分鐘檢查一次；有新版就先存檔，再重新載入。
-const APP_VER = (document.querySelector('meta[name=app-version]') || {}).content;
+
+// 自動換新版：每次上傳新版都會改 version.json。網站打開、切回來、每 30 分鐘檢查一次；有新版就先存檔，再重新載入。
+const SERVED = location.protocol.startsWith('http');
+const APP_VER = $('meta[name=app-version]').content;
 async function checkNewVersion() {
-  if (!location.protocol.startsWith('http') || !APP_VER || APP_VER === 'dev') return;
+  if (!SERVED) return;
   let v;
   try { v = (await (await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' })).json()).version; } catch (e) { return; }
   if (!v || v === APP_VER || sessionStorage.getItem('liftlog-reloaded') === v) return;  // 同一個新版只重新載入一次，避免一直重整
@@ -1281,6 +1239,7 @@ async function checkNewVersion() {
   } catch (e) {}
   location.reload();
 }
+if (SERVED && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 checkNewVersion();
 setInterval(checkNewVersion, 30 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkNewVersion(); });
